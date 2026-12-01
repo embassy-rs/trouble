@@ -15,30 +15,44 @@ use crate::{codec, Error, Identity, PacketPool};
 
 mod client_att_table;
 
-#[derive(Default)]
-struct Client {
+#[derive(Clone, Copy, Debug, Default)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub(crate) struct ClientIdentity {
     identity: Identity,
     #[cfg(feature = "per-connection-address")]
     local_address: Option<bt_hci::param::BdAddr>,
-    is_connected: bool,
 }
 
-impl Client {
-    fn matches(&self, conn: &Connection<'_, impl PacketPool>) -> bool {
-        #[cfg(feature = "per-connection-address")]
-        if self.local_address != conn.local_address() {
-            return false;
+impl ClientIdentity {
+    fn from_connection<P: PacketPool>(conn: &Connection<'_, P>) -> Self {
+        Self {
+            identity: conn.peer_identity(),
+            #[cfg(feature = "per-connection-address")]
+            local_address: conn.local_address(),
         }
-        self.identity.match_identity(&conn.peer_identity())
     }
 
-    fn set_identity(&mut self, conn: &Connection<'_, impl PacketPool>) {
-        self.identity = conn.peer_identity();
+    fn matches(&self, other: &Self) -> bool {
         #[cfg(feature = "per-connection-address")]
-        {
-            self.local_address = conn.local_address();
+        if self.local_address != other.local_address {
+            return false;
         }
+        self.identity.match_identity(&other.identity)
     }
+
+    fn is_empty(&self) -> bool {
+        #[cfg(feature = "per-connection-address")]
+        if self.local_address.is_some() {
+            return false;
+        }
+        self.identity == Identity::default()
+    }
+}
+
+#[derive(Default)]
+struct Client {
+    identity: ClientIdentity,
+    is_connected: bool,
 }
 
 /// A GATT server capable of processing the GATT protocol using the provided table of attributes.
@@ -91,7 +105,8 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
         #[cfg(not(feature = "security"))]
         let bonded = false;
 
-        self.client_att_tables.disconnect(connection, bonded);
+        self.client_att_tables
+            .disconnect(&ClientIdentity::from_connection(connection), bonded);
     }
 
     fn process(
@@ -115,7 +130,8 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
         self.att_table
             .with_attribute(att_handle, |att| {
                 if matches!(att.data, AttributeData::ClientSpecific { .. }) {
-                    self.client_att_tables.read(connection, att_handle, 0, buf)
+                    self.client_att_tables
+                        .read(&ClientIdentity::from_connection(connection), att_handle, 0, buf)
                 } else {
                     att.read(0, buf)
                 }
@@ -134,7 +150,7 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
                     })
                 } else if matches!(att.data, AttributeData::ClientSpecific { .. }) {
                     self.client_att_tables
-                        .write(connection, att_handle, 0, input)
+                        .write(&ClientIdentity::from_connection(connection), att_handle, 0, input)
                         .map_err(Into::into)
                 } else {
                     att.write(0, input).map_err(Into::into)
@@ -189,12 +205,13 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
     }
 
     pub(crate) fn connect(&self, connection: &Connection<'_, P>) -> Result<(), Error> {
-        self.client_att_tables.connect(connection)
+        self.client_att_tables
+            .connect(&ClientIdentity::from_connection(connection))
     }
 
     pub(crate) fn should_notify(&self, connection: &Connection<'_, P>, cccd_handle: u16) -> bool {
         self.client_att_tables
-            .with_value(connection, cccd_handle, |value| {
+            .with_value(&ClientIdentity::from_connection(connection), cccd_handle, |value| {
                 if let Ok(value) = value.try_into() {
                     CCCD(u16::from_le_bytes(value)).should_notify()
                 } else {
@@ -206,7 +223,7 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
 
     pub(crate) fn should_indicate(&self, connection: &Connection<'_, P>, cccd_handle: u16) -> bool {
         self.client_att_tables
-            .with_value(connection, cccd_handle, |value| {
+            .with_value(&ClientIdentity::from_connection(connection), cccd_handle, |value| {
                 if let Ok(value) = value.try_into() {
                     CCCD(u16::from_le_bytes(value)).should_indicate()
                 } else {
@@ -248,7 +265,9 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
     ) -> Result<usize, AttErrorCode> {
         self.can_read(connection, att)?;
         if matches!(att.data, AttributeData::ClientSpecific { .. }) {
-            return self.client_att_tables.read(connection, handle, offset, data);
+            return self
+                .client_att_tables
+                .read(&ClientIdentity::from_connection(connection), handle, offset, data);
         }
         att.read(offset, data)
     }
@@ -263,7 +282,9 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
     ) -> Result<(), AttErrorCode> {
         self.can_write(connection, att)?;
         if matches!(att.data, AttributeData::ClientSpecific { .. }) {
-            return self.client_att_tables.write(connection, handle, offset, data);
+            return self
+                .client_att_tables
+                .write(&ClientIdentity::from_connection(connection), handle, offset, data);
         }
         att.write(offset, data)
     }
@@ -862,12 +883,14 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
 
     /// Get the client-specific attribute table for a connection
     pub fn get_client_att_table(&self, connection: &Connection<'_, P>) -> Option<ClientAttTable> {
-        self.client_att_tables.get_client_att_table(connection)
+        self.client_att_tables
+            .get_client_att_table(&ClientIdentity::from_connection(connection))
     }
 
     /// Set the client-specific attribute table for a connection
     pub fn set_client_att_table(&self, connection: &Connection<'_, P>, table: &ClientAttTableView<'_>) {
-        self.client_att_tables.set_client_att_table(connection, table);
+        self.client_att_tables
+            .set_client_att_table(&ClientIdentity::from_connection(connection), table);
     }
 }
 
