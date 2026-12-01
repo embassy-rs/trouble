@@ -69,5 +69,5 @@ embassy-executor-timer-queue = { git = "https://github.com/embassy-rs/embassy.gi
 # embassy-time = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
 # embassy-time-driver = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
 # embassy-embedded-hal = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-nrf-sdc = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "df22fa45cd720b9ddbfe03a9458a889ab37d734c"}
-nrf-mpsl = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "df22fa45cd720b9ddbfe03a9458a889ab37d734c"}
+nrf-sdc = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "6a091b50e17025116c1cabe83e265ead3c67c8b5"}
+nrf-mpsl = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "6a091b50e17025116c1cabe83e265ead3c67c8b5"}

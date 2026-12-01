@@ -107,17 +107,17 @@ pub async fn await_test<E: Debug>(
                     }
                 }
                 other_result = &mut other => {
-                    let other_result = other_result.expect("test task panicked");
                     // Other side finished, cancel DUT and collect logs.
                     // The DUT erases the device on the way out, so give it time
                     // to finish to avoid racing the next test for the probe.
                     cancel.cancel();
                     let dut_result = tokio::time::timeout(Duration::from_secs(30), &mut dut).await;
-                    if other_result.is_err() {
+                    if !matches!(other_result, Ok(Ok(_))) {
                         if let Ok(Ok(Ok(logs))) = &dut_result {
                             logs.print();
                         }
                     }
+                    let other_result = other_result.expect("test task panicked");
                     other_result.unwrap();
                     if let Ok(dut_result) = dut_result {
                         dut_result.expect("dut task panicked").unwrap();
