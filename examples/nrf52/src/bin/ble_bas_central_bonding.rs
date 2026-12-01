@@ -97,7 +97,7 @@ async fn main(spawner: Spawner) {
     config.capacity = 8 * 1024 * 1024;
 
     let mut qspi: qspi::Qspi = qspi::Qspi::new(
-        p.QSPI, Irqs, p.P0_19, p.P0_17, p.P0_20, p.P0_21, p.P0_22, p.P0_23, config,
+        p.QSPI, p.P0_19, p.P0_17, p.P0_20, p.P0_21, p.P0_22, p.P0_23, Irqs, config,
     );
     let input = embassy_nrf::gpio::Input::new(p.P0_11, embassy_nrf::gpio::Pull::Up);
     // Allow time for button to settle
