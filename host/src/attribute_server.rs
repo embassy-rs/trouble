@@ -15,7 +15,13 @@ use crate::{codec, Error, Identity, PacketPool};
 
 mod client_att_table;
 
-#[derive(Clone, Copy, Debug, Default)]
+#[derive(Default)]
+struct Client {
+    identity: ClientIdentity,
+    is_connected: bool,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 pub(crate) struct ClientIdentity {
     identity: Identity,
@@ -37,22 +43,12 @@ impl ClientIdentity {
         if self.local_address != other.local_address {
             return false;
         }
-        self.identity.match_identity(&other.identity)
+        !self.is_empty() && self.identity.match_identity(&other.identity)
     }
 
     fn is_empty(&self) -> bool {
-        #[cfg(feature = "per-connection-address")]
-        if self.local_address.is_some() {
-            return false;
-        }
-        self.identity == Identity::default()
+        self == &Self::default()
     }
-}
-
-#[derive(Default)]
-struct Client {
-    identity: ClientIdentity,
-    is_connected: bool,
 }
 
 /// A GATT server capable of processing the GATT protocol using the provided table of attributes.

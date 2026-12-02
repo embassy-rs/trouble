@@ -415,36 +415,19 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
         }
     }
 
-    fn find_slot<'a>(
-        slots: &'a [(Client, ClientAttTable)],
-        client_id: &ClientIdentity,
-    ) -> Option<&'a (Client, ClientAttTable)> {
-        slots
-            .iter()
-            .find(|(client, _)| !client.identity.is_empty() && client.identity.matches(client_id))
-    }
-
-    fn find_slot_mut<'a>(
-        slots: &'a mut [(Client, ClientAttTable)],
-        client_id: &ClientIdentity,
-    ) -> Option<&'a mut (Client, ClientAttTable)> {
-        slots
-            .iter_mut()
-            .find(|(client, _)| !client.identity.is_empty() && client.identity.matches(client_id))
-    }
-
     pub(crate) fn connect(&self, client_id: &ClientIdentity) -> Result<(), Error> {
         self.state.lock(|n| {
             trace!("[server] searching for peer {:?}", client_id);
             let mut n = n.borrow_mut();
-            if let Some((client, _table)) = Self::find_slot_mut(&mut *n, client_id) {
-                // trace!("[server] found! table = {:?}", *_table);
-                client.is_connected = true;
-                return Ok(());
+            // A bonded client's saved table may follow an empty slot.
+            for (client, _) in n.iter_mut() {
+                if client.identity.matches(client_id) {
+                    client.is_connected = true;
+                    return Ok(());
+                }
             }
-            for (client, _table) in n.iter_mut() {
+            for (client, _) in n.iter_mut() {
                 if client.identity.is_empty() {
-                    // trace!("[server] empty slot: connecting");
                     client.is_connected = true;
                     client.identity = *client_id;
                     return Ok(());
@@ -472,12 +455,15 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
     pub(crate) fn disconnect(&self, client_id: &ClientIdentity, bonded: bool) {
         self.state.lock(|n| {
             let mut n = n.borrow_mut();
-            if let Some((client, table)) = Self::find_slot_mut(&mut *n, client_id) {
-                if !bonded {
-                    *client = Client::default();
-                    table.clear();
-                } else {
-                    client.is_connected = false;
+            for (client, table) in n.iter_mut() {
+                if client.identity.matches(client_id) {
+                    if !bonded {
+                        *client = Client::default();
+                        table.clear();
+                    } else {
+                        client.is_connected = false;
+                    }
+                    break;
                 }
             }
         })
@@ -491,8 +477,12 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
     ) -> Option<R> {
         self.state.lock(|n| {
             let n = n.borrow();
-            let (_, table) = Self::find_slot(&*n, client_id)?;
-            table.get(att_handle).map(f)
+            for (client, table) in n.iter() {
+                if client.identity.matches(client_id) {
+                    return table.get(att_handle).map(f);
+                }
+            }
+            None
         })
     }
 
@@ -505,15 +495,19 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
     ) -> Result<usize, AttErrorCode> {
         self.state.lock(|n| {
             let n = n.borrow();
-            let (_, table) = Self::find_slot(&*n, client_id).ok_or(AttErrorCode::ATTRIBUTE_NOT_FOUND)?;
-            let value = table.get(att_handle).ok_or(AttErrorCode::ATTRIBUTE_NOT_FOUND)?;
-            if offset > value.len() {
-                return Err(AttErrorCode::INVALID_OFFSET);
+            for (client, table) in n.iter() {
+                if client.identity.matches(client_id) {
+                    let value = table.get(att_handle).ok_or(AttErrorCode::ATTRIBUTE_NOT_FOUND)?;
+                    if offset > value.len() {
+                        return Err(AttErrorCode::INVALID_OFFSET);
+                    }
+                    let value = &value[offset..];
+                    let len = value.len().min(data.len());
+                    data[..len].copy_from_slice(value);
+                    return Ok(len);
+                }
             }
-            let value = &value[offset..];
-            let len = value.len().min(data.len());
-            data[..len].copy_from_slice(value);
-            Ok(len)
+            Err(AttErrorCode::ATTRIBUTE_NOT_FOUND)
         })
     }
 
@@ -526,25 +520,36 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
     ) -> Result<(), AttErrorCode> {
         self.state.lock(|n| {
             let mut n = n.borrow_mut();
-            let (_, table) = Self::find_slot_mut(&mut *n, client_id).ok_or(AttErrorCode::ATTRIBUTE_NOT_FOUND)?;
-            table.write(att_handle, offset, data)
+            for (client, table) in n.iter_mut() {
+                if client.identity.matches(client_id) {
+                    return table.write(att_handle, offset, data);
+                }
+            }
+            Err(AttErrorCode::ATTRIBUTE_NOT_FOUND)
         })
     }
 
     pub(crate) fn get_client_att_table(&self, client_id: &ClientIdentity) -> Option<ClientAttTable> {
         self.state.lock(|n| {
             let n = n.borrow();
-            let (_, table) = Self::find_slot(&*n, client_id)?;
-            Some(table.clone())
+            for (client, table) in n.iter() {
+                if client.identity.matches(client_id) {
+                    return Some(table.clone());
+                }
+            }
+            None
         })
     }
 
     pub(crate) fn set_client_att_table(&self, client_id: &ClientIdentity, table: &ClientAttTableView<'_>) {
         self.state.lock(|n| {
             let mut n = n.borrow_mut();
-            if let Some((_, t)) = Self::find_slot_mut(&mut *n, client_id) {
-                trace!("Setting client attribute table {:?} for {:?}", table, client_id);
-                t.set_values(table);
+            for (client, t) in n.iter_mut() {
+                if client.identity.matches(client_id) {
+                    trace!("Setting client attribute table {:?} for {:?}", table, client_id);
+                    t.set_values(table);
+                    break;
+                }
             }
         })
     }
@@ -552,18 +557,14 @@ impl<M: RawMutex, const CONN_MAX: usize> ClientAttTables<M, CONN_MAX> {
     pub(crate) fn update_identity(&self, identity: Identity) -> Result<(), Error> {
         self.state.lock(|n| {
             let mut n = n.borrow_mut();
-            let mut updated = false;
+            let mut result = Err(Error::NotFound);
             for (client, _) in n.iter_mut() {
                 if !client.identity.is_empty() && identity.match_identity(&client.identity.identity) {
                     client.identity.identity = identity;
-                    updated = true;
+                    result = Ok(());
                 }
             }
-            if updated {
-                Ok(())
-            } else {
-                Err(Error::NotFound)
-            }
+            result
         })
     }
 }
@@ -719,101 +720,44 @@ mod tests {
         assert_eq!(&table.raw()[12..], &[0, 0, 0, 0, 0, 0, 0]);
     }
 
-    fn make_cccd_tables<const CONN_MAX: usize>() -> (
-        super::ClientAttTables<embassy_sync::blocking_mutex::raw::NoopRawMutex, CONN_MAX>,
-        u16,
-    ) {
+    #[test]
+    fn client_cccd_stays_isolated_across_reconnect() {
         use embassy_sync::blocking_mutex::raw::NoopRawMutex;
 
+        use super::{ClientAttTables, ClientIdentity};
         use crate::attribute::{AttributeTable, CharacteristicProp, Service};
-        use crate::types::uuid::Uuid;
+        use crate::Address;
 
-        let mut att_table: AttributeTable<'_, NoopRawMutex, 8> = AttributeTable::new();
-        let cccd_handle = {
-            let mut svc = att_table.add_service(Service {
-                uuid: Uuid::new_short(0x1800),
-            });
-            svc.add_characteristic_small(Uuid::new_short(0x2A00), [CharacteristicProp::Notify], [0u8; 2])
-                .build()
-                .cccd_handle
-                .expect("notify characteristic adds a CCCD")
-        };
-        (super::ClientAttTables::new(&att_table), cccd_handle)
-    }
-
-    #[test]
-    fn reconnect_reuses_bonded_slot_after_earlier_slot_freed() {
-        use super::ClientIdentity;
-        use crate::{Address, Identity};
-
-        let (tables, cccd_handle) = make_cccd_tables::<2>();
-        let peer_a = ClientIdentity {
-            identity: Identity::from(Address::random([1, 2, 3, 4, 5, 6])),
+        let mut att_table = AttributeTable::<NoopRawMutex, 4>::new();
+        let cccd_handle = att_table
+            .add_service(Service::new(0x180f_u16))
+            .add_characteristic_small(0x2a19_u16, [CharacteristicProp::Notify], 0u8)
+            .build()
+            .cccd_handle
+            .unwrap();
+        let tables = ClientAttTables::<_, 2>::new(&att_table);
+        let [client_a, client_b] = [0xc1, 0xc2].map(|address| ClientIdentity {
+            #[cfg(not(feature = "per-connection-address"))]
+            identity: Address::random([address; 6]).into(),
             #[cfg(feature = "per-connection-address")]
-            local_address: None,
-        };
-        let peer_b = ClientIdentity {
-            identity: Identity::from(Address::random([6, 5, 4, 3, 2, 1])),
+            identity: Address::random([0xc3; 6]).into(),
             #[cfg(feature = "per-connection-address")]
-            local_address: None,
-        };
-
-        tables.connect(&peer_a).unwrap();
-        tables.connect(&peer_b).unwrap();
-        tables.write(&peer_b, cccd_handle, 0, &[0x01, 0x00]).unwrap();
-
-        // Free slot 0 (unbonded) and disconnect slot 1 (bonded).
-        tables.disconnect(&peer_a, false);
-        tables.disconnect(&peer_b, true);
-
-        // Reconnecting peer_b must find its existing bonded slot rather than claiming empty slot 0.
-        tables.connect(&peer_b).unwrap();
-        let mut buf = [0u8; 2];
-        assert_eq!(tables.read(&peer_b, cccd_handle, 0, &mut buf), Ok(2));
-        assert_eq!(buf, [0x01, 0x00]);
-    }
-
-    #[cfg(feature = "per-connection-address")]
-    #[test]
-    fn same_peer_with_different_local_addresses_have_isolated_tables() {
-        use bt_hci::param::BdAddr;
-
-        use super::ClientIdentity;
-        use crate::{Address, Identity};
-
-        let (tables, cccd_handle) = make_cccd_tables::<2>();
-        let peer = Identity::from(Address::random([1, 2, 3, 4, 5, 6]));
-        let client_a = ClientIdentity {
-            identity: peer,
-            local_address: Some(BdAddr::new([0x11; 6])),
-        };
-        let client_b = ClientIdentity {
-            identity: peer,
-            local_address: Some(BdAddr::new([0x22; 6])),
-        };
+            local_address: Some(bt_hci::param::BdAddr::new([address; 6])),
+        });
 
         tables.connect(&client_a).unwrap();
         tables.connect(&client_b).unwrap();
-
-        tables.write(&client_a, cccd_handle, 0, &[0x01, 0x00]).unwrap();
-        tables.write(&client_b, cccd_handle, 0, &[0x02, 0x00]).unwrap();
-
+        tables.write(&client_b, cccd_handle, 0, &[1, 0]).unwrap();
         let mut buf = [0u8; 2];
         assert_eq!(tables.read(&client_a, cccd_handle, 0, &mut buf), Ok(2));
-        assert_eq!(buf, [0x01, 0x00]);
-        assert_eq!(tables.read(&client_b, cccd_handle, 0, &mut buf), Ok(2));
-        assert_eq!(buf, [0x02, 0x00]);
+        assert_eq!(buf, [0, 0]);
 
-        // Unbonded disconnect of client_a must not affect client_b.
+        // Free the earlier slot before reconnecting the bonded client.
         tables.disconnect(&client_a, false);
         assert!(tables.get_client_att_table(&client_a).is_none());
-        assert_eq!(tables.read(&client_b, cccd_handle, 0, &mut buf), Ok(2));
-        assert_eq!(buf, [0x02, 0x00]);
-
-        // Bonded disconnect + reconnect of client_b preserves its table even though slot 0 is empty.
         tables.disconnect(&client_b, true);
         tables.connect(&client_b).unwrap();
         assert_eq!(tables.read(&client_b, cccd_handle, 0, &mut buf), Ok(2));
-        assert_eq!(buf, [0x02, 0x00]);
+        assert_eq!(buf, [1, 0]);
     }
 }
