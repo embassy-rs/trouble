@@ -32,8 +32,8 @@ use crate::{config, Address, Error, Identity, PacketPool};
 
 /// Resolvable private addresses used on a connection.
 ///
-/// Holds the Resolvable Private Addresses (RPAs) for a connection that were
-/// resolved by the controller.
+/// Holds the Resolvable Private Addresses (RPAs) used on a connection, whether the
+/// controller resolved them or the host did through a bond's IRK.
 #[cfg(feature = "security")]
 #[derive(Debug, Default, Clone, Copy)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -583,7 +583,16 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
                 }
                 #[cfg(feature = "security")]
                 {
-                    storage.resolvable_addrs = resolvable_addrs;
+                    // When a bond matched an address other than its identity, the controller did
+                    // not resolve the peer and the event's address is the RPA the peer used on
+                    // air: record it, as `ResolvablePrivateAddrs::peer` documents, so SMP's f5/f6
+                    // use the on-air address (Core Spec Vol 3, Part H, 2.2.7-2.2.8).
+                    storage.resolvable_addrs = ResolvablePrivateAddrs {
+                        peer: resolvable_addrs
+                            .peer
+                            .or_else(|| (identity.addr != peer_addr).then_some(peer_addr.addr)),
+                        ..resolvable_addrs
+                    };
                 }
 
                 match role {
@@ -2083,5 +2092,94 @@ pub(crate) mod tests {
         handle.disconnect();
 
         assert!(!mgr.is_handle_connected(ConnHandle::new(3)));
+    }
+
+    /// The address SMP's f5/f6 take for the peer must be the one it used on air
+    /// (Core Spec Vol 3, Part H, 2.2.7-2.2.8), whoever resolved it.
+    #[cfg(feature = "security")]
+    mod on_air_peer_address {
+        use super::*;
+        use crate::connection::SecurityLevel;
+        use crate::{BondInformation, Identity, IdentityResolvingKey, LongTermKey};
+
+        // A synthetic public identity address; nothing ties it to the IRK.
+        const IDENTITY: [u8; 6] = [0x01, 0x02, 0x03, 0x04, 0x05, 0x06];
+        // The `crypto::tests::rpa_test` vector: this RPA resolves with this IRK.
+        const IRK: u128 = 0x8b3958c158ed64467bd27bc90d3cf54d;
+        const RPA: [u8; 6] = [0x92, 0xf2, 0x8f, 0x84, 0x72, 0x4f];
+
+        fn identity() -> Identity {
+            Identity {
+                addr: Address::new(AddrKind::PUBLIC, BdAddr::new(IDENTITY)),
+                irk: IdentityResolvingKey::new(IRK),
+            }
+        }
+
+        fn bonded() -> &'static ConnectionManager<'static, DefaultPacketPool> {
+            let mgr = setup();
+            unwrap!(mgr.security_manager.add_bond_information(BondInformation::new(
+                identity(),
+                LongTermKey::new(1),
+                SecurityLevel::Encrypted,
+                true,
+            )));
+            mgr
+        }
+
+        /// Connects `peer_addr` and returns the connection's identity and peer RPA.
+        fn connect(
+            mgr: &ConnectionManager<'static, DefaultPacketPool>,
+            peer_addr: Address,
+            resolvable_addrs: ResolvablePrivateAddrs,
+        ) -> (Identity, Option<BdAddr>) {
+            unwrap!(mgr.connect_with_rpas(
+                ConnHandle::new(1),
+                peer_addr,
+                LeConnRole::Peripheral,
+                ConnParams::new(),
+                resolvable_addrs,
+            ));
+            let storage = unwrap!(mgr.connection_by_handle(ConnHandle::new(1)));
+            (storage.peer_identity, storage.resolvable_addrs.peer)
+        }
+
+        #[test]
+        fn host_resolved_rpa_is_recorded_as_the_peers_on_air_address() {
+            let (peer_identity, peer_rpa) = connect(bonded(), Address::random(RPA), ResolvablePrivateAddrs::none());
+            assert_eq!(peer_identity, identity());
+            assert_eq!(peer_rpa, Some(BdAddr::new(RPA)));
+        }
+
+        #[test]
+        fn controller_resolved_rpa_is_kept() {
+            let (peer_identity, peer_rpa) = connect(
+                bonded(),
+                Address::new(AddrKind::RESOLVABLE_PRIVATE_OR_PUBLIC, BdAddr::new(IDENTITY)),
+                ResolvablePrivateAddrs {
+                    local: None,
+                    peer: Some(BdAddr::new(RPA)),
+                },
+            );
+            assert_eq!(peer_identity, identity());
+            assert_eq!(peer_rpa, Some(BdAddr::new(RPA)));
+        }
+
+        #[test]
+        fn peer_on_its_identity_address_records_no_rpa() {
+            let (peer_identity, peer_rpa) = connect(
+                bonded(),
+                Address::new(AddrKind::PUBLIC, BdAddr::new(IDENTITY)),
+                ResolvablePrivateAddrs::none(),
+            );
+            assert_eq!(peer_identity, identity());
+            assert_eq!(peer_rpa, None);
+        }
+
+        #[test]
+        fn unbonded_peer_records_no_rpa() {
+            let (peer_identity, peer_rpa) = connect(setup(), Address::random(RPA), ResolvablePrivateAddrs::none());
+            assert_eq!(peer_identity, Identity::from(Address::random(RPA)));
+            assert_eq!(peer_rpa, None);
+        }
     }
 }
