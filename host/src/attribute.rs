@@ -2082,6 +2082,8 @@ mod tests {
 
     struct Fixture {
         connections: RefCell<[ConnectionStorage<TestPacket>; 1]>,
+        #[cfg(feature = "per-connection-address")]
+        adv_handles: RefCell<[crate::AdvHandleState; 0]>,
         #[cfg(feature = "security")]
         bonds: RefCell<heapless::Vec<crate::BondInformation, 1>>,
     }
@@ -2090,6 +2092,8 @@ mod tests {
         fn new() -> Self {
             Self {
                 connections: RefCell::new([const { ConnectionStorage::new() }; 1]),
+                #[cfg(feature = "per-connection-address")]
+                adv_handles: RefCell::new([]),
                 #[cfg(feature = "security")]
                 bonds: RefCell::new(heapless::Vec::new()),
             }
@@ -2098,6 +2102,8 @@ mod tests {
         fn manager(&self) -> ConnectionManager<'_, UnboundedPool> {
             ConnectionManager::new(
                 &self.connections,
+                #[cfg(feature = "per-connection-address")]
+                &self.adv_handles,
                 #[cfg(feature = "security")]
                 &self.bonds,
             )
