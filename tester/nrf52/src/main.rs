@@ -8,6 +8,7 @@ use defmt_rtt as _;
 use embassy_executor::Spawner;
 use embassy_nrf::buffered_uarte::{self, BufferedUarte};
 use embassy_nrf::gpio::{Input, Pull};
+use embassy_nrf::interrupt::InterruptExt;
 use embassy_nrf::mode::Async;
 use embassy_nrf::peripherals::RNG;
 use embassy_nrf::{bind_interrupts, rng};
@@ -26,6 +27,7 @@ static HEAP: Heap = Heap::empty();
 
 bind_interrupts!(struct Irqs {
     RNG => rng::InterruptHandler<RNG>;
+    GPIOTE => embassy_nrf::gpio::InterruptHandler<embassy_nrf::peripherals::P0_11>;
     UARTE0 => embassy_nrf::buffered_uarte::InterruptHandler<embassy_nrf::peripherals::UARTE0>;
     CLOCK_POWER => nrf_sdc::mpsl::ClockInterruptHandler;
     EGU0_SWI0 => nrf_sdc::mpsl::LowPrioInterruptHandler;
@@ -40,7 +42,7 @@ async fn mpsl_task(mpsl: &'static MultiprotocolServiceLayer<'static>) -> ! {
 }
 
 #[embassy_executor::task]
-async fn button_reset_task(mut btn: Input<'static>) -> ! {
+async fn button_reset_task(mut btn: Input<'static, Async>) -> ! {
     btn.wait_for_falling_edge().await;
     warn!("Button 1 pressed, resetting...");
     cortex_m::peripheral::SCB::sys_reset();
@@ -88,12 +90,12 @@ async fn main(spawner: Spawner) -> ! {
         reg0_voltage: None,
         reg1: true,
     };
-    cfg.gpiote_interrupt_priority = embassy_nrf::interrupt::Priority::P2;
     cfg.time_interrupt_priority = embassy_nrf::interrupt::Priority::P2;
 
     let p = embassy_nrf::init(cfg);
+    embassy_nrf::interrupt::GPIOTE.set_priority(embassy_nrf::interrupt::Priority::P2);
 
-    let btn1 = Input::new(p.P0_11, Pull::Up);
+    let btn1 = Input::new_async(p.P0_11, Irqs, Pull::Up);
     spawner.spawn(unwrap!(button_reset_task(btn1)));
 
     let mpsl_p = mpsl::Peripherals::new(p.RTC0, p.TIMER0, p.TEMP, p.PPI_CH19, p.PPI_CH30, p.PPI_CH31);
@@ -136,20 +138,20 @@ async fn main(spawner: Spawner) -> ! {
     let tx_buf = TX_BUF.init([0u8; 512]);
     let uart = BufferedUarte::new_with_rtscts(
         p.UARTE0,
+        p.P0_06,
+        p.P0_08,
+        p.P0_07,
+        p.P0_05,
         p.TIMER1,
         p.PPI_CH0,
         p.PPI_CH1,
         p.PPI_GROUP0,
-        p.P0_08,
-        p.P0_06,
-        p.P0_07,
-        p.P0_05,
         Irqs,
-        uart_config,
-        rx_buf,
         tx_buf,
+        rx_buf,
+        uart_config,
     );
-    let (rx, tx) = uart.split();
+    let (tx, rx) = uart.split();
 
     let ficr = embassy_nrf::pac::FICR;
     let mut addr = [0u8; 6];

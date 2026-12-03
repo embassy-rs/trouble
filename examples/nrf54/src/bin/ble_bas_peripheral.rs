@@ -3,7 +3,7 @@
 
 use defmt::unwrap;
 use embassy_executor::Spawner;
-use embassy_nrf::{bind_interrupts, config, cracen, mode::Blocking};
+use embassy_nrf::{bind_interrupts, config, crypto, mode::Blocking};
 use nrf_sdc::mpsl::MultiprotocolServiceLayer;
 use nrf_sdc::{self as sdc, mpsl};
 use static_cell::StaticCell;
@@ -32,7 +32,7 @@ const L2CAP_RXQ: u8 = 3;
 
 fn build_sdc<'d, const N: usize>(
     p: nrf_sdc::Peripherals<'d>,
-    rng: &'d mut cracen::Cracen<'static, Blocking>,
+    rng: &'d mut crypto::rng::Rng<'static, Blocking>,
     mpsl: &'d MultiprotocolServiceLayer,
     mem: &'d mut sdc::Mem<N>,
 ) -> Result<nrf_sdc::SoftdeviceController<'d>, nrf_sdc::Error> {
@@ -103,7 +103,7 @@ async fn main(spawner: Spawner) {
         p.PPIB10_CH3,
     );
 
-    let mut rng = cracen::Cracen::new_blocking(p.CRACEN);
+    let mut rng = crypto::rng::Rng::new_blocking(p.CRYPTO_RNG);
 
     let mut sdc_mem = sdc::Mem::<4720>::new();
     let sdc = unwrap!(build_sdc(sdc_p, &mut rng, mpsl, &mut sdc_mem));

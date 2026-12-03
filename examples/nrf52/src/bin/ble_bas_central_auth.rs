@@ -21,6 +21,8 @@ mod csprng;
 
 bind_interrupts!(struct Irqs {
     RNG => rng::InterruptHandler<RNG>;
+    GPIOTE => embassy_nrf::gpio::InterruptHandler<embassy_nrf::peripherals::P0_11>,
+        embassy_nrf::gpio::InterruptHandler<embassy_nrf::peripherals::P0_12>;
     EGU0_SWI0 => nrf_sdc::mpsl::LowPrioInterruptHandler;
     CLOCK_POWER => nrf_sdc::mpsl::ClockInterruptHandler;
     RADIO => nrf_sdc::mpsl::HighPrioInterruptHandler;
@@ -87,8 +89,8 @@ async fn main(spawner: Spawner) {
     let mut sdc_mem = sdc::Mem::<7056>::new();
     let sdc = unwrap!(build_sdc(sdc_p, &mut rng, mpsl, &mut sdc_mem));
 
-    let yes = Input::new(p.P0_11, Pull::Up);
-    let no = Input::new(p.P0_12, Pull::Up);
+    let yes = Input::new_async(p.P0_11, Irqs, Pull::Up);
+    let no = Input::new_async(p.P0_12, Irqs, Pull::Up);
 
     ble_bas_central_auth::run(sdc, yes, no).await;
 }
