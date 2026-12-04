@@ -990,7 +990,7 @@ where
                                     // a request or a write.
                                     self.state.connections.request_handle_disconnect(
                                         acl.handle(),
-                                        DisconnectReason::RemoteUserTerminatedConn,
+                                        DisconnectReason::RemoteDeviceTerminatedConnLowResources,
                                     );
                                 }
                                 return Err(e);
