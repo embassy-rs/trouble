@@ -81,6 +81,11 @@ per-connection-address = ["extended-advertising"]
 derive = ["trouble-host-macros"]
 # Enable controller-to-host flow control
 controller-host-flow-control = []
+# Give each connection the number of ACL data buffers from LE Read Buffer Size,
+# for a controller that has that many buffers for each connection (for example
+# nrf-sdc). Without it, all connections share that many buffers, as the Core
+# spec defines it.
+per-connection-acl-buffers = []
 # Enable additional connection metrics
 connection-metrics = []
 # Enable additional channel metrics
