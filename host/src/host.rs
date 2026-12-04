@@ -984,7 +984,17 @@ where
                             self.state.connections.signal_indication_confirmation(acl.handle());
                         }
                         Ok(att::Att::Client(_)) => {
-                            self.state.connections.post_gatt(acl.handle(), pdu)?;
+                            if let Err(e) = self.state.connections.post_gatt(acl.handle(), pdu) {
+                                if e == Error::OutOfMemory {
+                                    // The GATT queue is full and the PDU is dropped, so the link lost
+                                    // a request or a write.
+                                    self.state.connections.request_handle_disconnect(
+                                        acl.handle(),
+                                        DisconnectReason::RemoteUserTerminatedConn,
+                                    );
+                                }
+                                return Err(e);
+                            }
                         }
                         Ok(att::Att::Server(AttServer::Unsolicited(att::AttUns::Indicate { .. }))) => {
                             // Per BLE spec, ATT_HANDLE_VALUE_CFM must always be sent in response
@@ -2444,6 +2454,84 @@ mod tests {
         // L2CAP header (length 6, CID 5), then the response: code 0x13, identifier 7, length 2, result 1.
         let acl = stack.controller.acl.borrow();
         assert_eq!(acl.as_slice(), &[[6, 0, 0x05, 0, 0x13, 7, 2, 0, 1, 0]]);
+    }
+
+    /// Writes Write Commands to a connection until its GATT queue is full, and returns whether the
+    /// host then requests the link to be disconnected.
+    #[cfg(all(feature = "gatt", feature = "peripheral"))]
+    fn full_gatt_queue_requests_disconnect(accept: bool) -> bool {
+        use bt_hci::param::{AddrKind, BdAddr};
+
+        use crate::mock_controller::MockController;
+        use crate::tests::CountingPool;
+        use crate::{Address, HostResources};
+
+        struct Handler;
+        impl EventHandler for Handler {}
+
+        let mut resources: HostResources<CountingPool, 2, 2> = HostResources::new();
+        let builder = crate::new(MockController::new(), &mut resources);
+        let ble = BleHost::new(
+            builder.controller.as_ref().unwrap(),
+            builder.host_state.as_ref().unwrap(),
+        );
+
+        let conn = ConnHandle::new(33);
+        ble.connections()
+            .connect(
+                conn,
+                Address::new(AddrKind::PUBLIC, BdAddr::new([0; 6])),
+                LeConnRole::Peripheral,
+                ConnParams::new(),
+            )
+            .unwrap();
+        let _connection = accept.then(|| {
+            let Poll::Ready(connection) = ble.connections().poll_accept(LeConnRole::Peripheral, &[], None) else {
+                panic!("connection not accepted");
+            };
+            connection
+        });
+
+        // L2CAP header (length 4, CID 4), then a Write Command to handle 3 with one byte of value.
+        let data = [4, 0, 0x04, 0, 0x52, 0x03, 0x00, 0x01];
+        for _ in 0..crate::config::L2CAP_RX_QUEUE_SIZE {
+            let acl = AclPacket::new(
+                conn,
+                AclPacketBoundary::FirstFlushable,
+                AclBroadcastFlag::PointToPoint,
+                &data,
+            );
+            ble.handle_acl(acl, &Handler).unwrap();
+        }
+        assert!(ble.connections().poll_disconnecting(None).is_pending());
+
+        let acl = AclPacket::new(
+            conn,
+            AclPacketBoundary::FirstFlushable,
+            AclBroadcastFlag::PointToPoint,
+            &data,
+        );
+        assert_eq!(ble.handle_acl(acl, &Handler), Err(Error::OutOfMemory));
+        match ble.connections().poll_disconnecting(None) {
+            Poll::Ready(request) => {
+                assert_eq!(request.handle(), conn);
+                true
+            }
+            Poll::Pending => false,
+        }
+    }
+
+    #[cfg(all(feature = "gatt", feature = "peripheral"))]
+    #[test]
+    fn full_gatt_queue_disconnects_the_link() {
+        assert!(full_gatt_queue_requests_disconnect(true));
+    }
+
+    /// A connection that is not accepted yet is not disconnected, as for the other receive errors.
+    #[cfg(all(feature = "gatt", feature = "peripheral"))]
+    #[test]
+    fn full_gatt_queue_before_accept_does_not_disconnect() {
+        assert!(!full_gatt_queue_requests_disconnect(false));
     }
 
     /// Without pairing support, each SMP PDU on a connection is answered with Pairing Failed, reason
