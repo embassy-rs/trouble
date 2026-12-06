@@ -1049,7 +1049,7 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
         match _event {
             crate::security_manager::SecurityEventData::SendLongTermKey(handle, ediv, rand) => {
                 let identity = self.connection_by_handle(handle).map(|x| x.peer_identity);
-                if let Some(identity) = identity {
+                let reply = if let Some(identity) = identity {
                     // Match EDIV/Rand against stored bonds to find the correct LTK.
                     // During active legacy pairing (STK phase), the STK is stored with EDIV=0, Rand=0.
                     let bond = self.security_manager.get_peer_bond_information(&identity);
@@ -1064,16 +1064,25 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
                         }
                     });
                     if let Some(ltk) = ltk {
-                        let _ = host
-                            .command(LeLongTermKeyRequestReply::new(handle, ltk.to_le_bytes()))
-                            .await?;
+                        host.command(LeLongTermKeyRequestReply::new(handle, ltk.to_le_bytes()))
+                            .await
+                            .map(drop)
                     } else {
                         warn!("[host] Long term key request, no long term key");
-                        host.command(LeLongTermKeyRequestNegativeReply::new(handle)).await?;
+                        host.command(LeLongTermKeyRequestNegativeReply::new(handle))
+                            .await
+                            .map(drop)
                     }
                 } else {
                     warn!("[host] Long term key request, unknown peer");
-                    host.command(LeLongTermKeyRequestNegativeReply::new(handle)).await?;
+                    host.command(LeLongTermKeyRequestNegativeReply::new(handle))
+                        .await
+                        .map(drop)
+                };
+                // The link can drop before the reply. That ends the link, not the host.
+                if reply.is_err() {
+                    warn!("[host] Long term key request reply failed");
+                    self.request_handle_disconnect(handle, DisconnectReason::AuthenticationFailure);
                 }
             }
             crate::security_manager::SecurityEventData::EnableEncryption(handle, bond_info) => {
@@ -1085,8 +1094,14 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
                         let (ediv, rand) = (bond_info.ediv, bond_info.rand);
                         #[cfg(not(feature = "legacy-pairing"))]
                         let (ediv, rand) = (0, [0; 8]);
-                        host.async_command(LeEnableEncryption::new(handle, rand, ediv, bond_info.ltk.to_le_bytes()))
-                            .await?;
+                        if host
+                            .async_command(LeEnableEncryption::new(handle, rand, ediv, bond_info.ltk.to_le_bytes()))
+                            .await
+                            .is_err()
+                        {
+                            warn!("[host] Enable encryption failed");
+                            self.request_handle_disconnect(handle, DisconnectReason::AuthenticationFailure);
+                        }
                     }
                 } else {
                     warn!("[host] Enable encryption failed, unknown peer")
