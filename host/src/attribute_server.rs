@@ -17,13 +17,37 @@ mod client_att_table;
 
 #[derive(Default)]
 struct Client {
-    identity: Identity,
+    identity: ClientIdentity,
     is_connected: bool,
 }
 
-impl Client {
-    fn set_identity(&mut self, identity: Identity) {
-        self.identity = identity;
+#[derive(Clone, Copy, Debug, Default, PartialEq)]
+#[cfg_attr(feature = "defmt", derive(defmt::Format))]
+pub(crate) struct ClientIdentity {
+    identity: Identity,
+    #[cfg(feature = "per-connection-address")]
+    local_address: Option<bt_hci::param::BdAddr>,
+}
+
+impl ClientIdentity {
+    fn from_connection<P: PacketPool>(conn: &Connection<'_, P>) -> Self {
+        Self {
+            identity: conn.peer_identity(),
+            #[cfg(feature = "per-connection-address")]
+            local_address: conn.local_address(),
+        }
+    }
+
+    fn matches(&self, other: &Self) -> bool {
+        #[cfg(feature = "per-connection-address")]
+        if self.local_address != other.local_address {
+            return false;
+        }
+        !self.is_empty() && self.identity.match_identity(&other.identity)
+    }
+
+    fn is_empty(&self) -> bool {
+        self == &Self::default()
     }
 }
 
@@ -77,7 +101,8 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
         #[cfg(not(feature = "security"))]
         let bonded = false;
 
-        self.client_att_tables.disconnect(&connection.peer_identity(), bonded);
+        self.client_att_tables
+            .disconnect(&ClientIdentity::from_connection(connection), bonded);
     }
 
     fn process(
@@ -102,7 +127,7 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
             .with_attribute(att_handle, |att| {
                 if matches!(att.data, AttributeData::ClientSpecific { .. }) {
                     self.client_att_tables
-                        .read(&connection.peer_identity(), att_handle, 0, buf)
+                        .read(&ClientIdentity::from_connection(connection), att_handle, 0, buf)
                 } else {
                     att.read(0, buf)
                 }
@@ -121,7 +146,7 @@ impl<M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: usize> se
                     })
                 } else if matches!(att.data, AttributeData::ClientSpecific { .. }) {
                     self.client_att_tables
-                        .write(&connection.peer_identity(), att_handle, 0, input)
+                        .write(&ClientIdentity::from_connection(connection), att_handle, 0, input)
                         .map_err(Into::into)
                 } else {
                     att.write(0, input).map_err(Into::into)
@@ -176,12 +201,13 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
     }
 
     pub(crate) fn connect(&self, connection: &Connection<'_, P>) -> Result<(), Error> {
-        self.client_att_tables.connect(&connection.peer_identity())
+        self.client_att_tables
+            .connect(&ClientIdentity::from_connection(connection))
     }
 
     pub(crate) fn should_notify(&self, connection: &Connection<'_, P>, cccd_handle: u16) -> bool {
         self.client_att_tables
-            .with_value(&connection.peer_identity(), cccd_handle, |value| {
+            .with_value(&ClientIdentity::from_connection(connection), cccd_handle, |value| {
                 if let Ok(value) = value.try_into() {
                     CCCD(u16::from_le_bytes(value)).should_notify()
                 } else {
@@ -193,7 +219,7 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
 
     pub(crate) fn should_indicate(&self, connection: &Connection<'_, P>, cccd_handle: u16) -> bool {
         self.client_att_tables
-            .with_value(&connection.peer_identity(), cccd_handle, |value| {
+            .with_value(&ClientIdentity::from_connection(connection), cccd_handle, |value| {
                 if let Ok(value) = value.try_into() {
                     CCCD(u16::from_le_bytes(value)).should_indicate()
                 } else {
@@ -237,7 +263,7 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
         if matches!(att.data, AttributeData::ClientSpecific { .. }) {
             return self
                 .client_att_tables
-                .read(&connection.peer_identity(), handle, offset, data);
+                .read(&ClientIdentity::from_connection(connection), handle, offset, data);
         }
         att.read(offset, data)
     }
@@ -254,7 +280,7 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
         if matches!(att.data, AttributeData::ClientSpecific { .. }) {
             return self
                 .client_att_tables
-                .write(&connection.peer_identity(), handle, offset, data);
+                .write(&ClientIdentity::from_connection(connection), handle, offset, data);
         }
         att.write(offset, data)
     }
@@ -853,13 +879,14 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
 
     /// Get the client-specific attribute table for a connection
     pub fn get_client_att_table(&self, connection: &Connection<'_, P>) -> Option<ClientAttTable> {
-        self.client_att_tables.get_client_att_table(&connection.peer_identity())
+        self.client_att_tables
+            .get_client_att_table(&ClientIdentity::from_connection(connection))
     }
 
     /// Set the client-specific attribute table for a connection
     pub fn set_client_att_table(&self, connection: &Connection<'_, P>, table: &ClientAttTableView<'_>) {
         self.client_att_tables
-            .set_client_att_table(&connection.peer_identity(), table);
+            .set_client_att_table(&ClientIdentity::from_connection(connection), table);
     }
 }
 
