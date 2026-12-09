@@ -497,6 +497,24 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
             .unwrap_or(false)
     }
 
+    /// Registers the waker of the task waiting for an L2CAP connection request on `h`. Returns
+    /// `false` when `h` is not connected.
+    pub(crate) fn register_l2cap_accept(&self, h: ConnHandle, waker: &core::task::Waker) -> bool {
+        self.with_connected_handle(h, |storage| {
+            storage.l2cap_accept_waker.register(waker);
+            Ok(())
+        })
+        .is_ok()
+    }
+
+    /// Wakes the task waiting for an L2CAP connection request on `h`.
+    pub(crate) fn wake_l2cap_accept(&self, h: ConnHandle) {
+        let _ = self.with_connected_handle(h, |storage| {
+            storage.l2cap_accept_waker.wake();
+            Ok(())
+        });
+    }
+
     pub(crate) fn reassembly<F: FnOnce(&mut PacketReassembly<P::Packet>) -> Result<R, Error>, R>(
         &self,
         h: ConnHandle,
@@ -1308,6 +1326,8 @@ pub struct ConnectionStorage<P> {
     #[cfg(feature = "legacy-pairing")]
     pub encryption_key_len: u8,
     pub l2cap_listening: bool,
+    /// The task waiting for an L2CAP connection request on this connection.
+    pub l2cap_accept_waker: WakerRegistration,
     pub events: EventChannel,
     pub reassembly: PacketReassembly<P>,
     #[cfg(feature = "gatt")]
@@ -1430,6 +1450,7 @@ impl<P> ConnectionStorage<P> {
             #[cfg(feature = "legacy-pairing")]
             encryption_key_len: 0,
             l2cap_listening: false,
+            l2cap_accept_waker: WakerRegistration::new(),
             events: EventChannel::new(),
             #[cfg(feature = "gatt")]
             gatt: GattChannel::new(),
@@ -1463,6 +1484,7 @@ impl<P> ConnectionStorage<P> {
         self.acl_send_locked = false;
         self.link_credit_waker.wake();
         self.acl_send_lock_waker.wake();
+        self.l2cap_accept_waker.wake();
         self.events.clear();
         let _ = self.events.try_send(ConnectionEvent::Disconnected { reason });
         #[cfg(feature = "gatt")]
