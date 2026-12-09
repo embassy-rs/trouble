@@ -1371,7 +1371,6 @@ pub struct ChannelStorage<P> {
     peer_mtu: u16,
     peer_credits: u16,
     credit_waker: WakerRegistration,
-    /// The task in `create` waiting for the peer's response on this channel.
     create_waker: WakerRegistration,
 
     inbound: PacketChannel<P, { config::L2CAP_RX_QUEUE_SIZE }>,
