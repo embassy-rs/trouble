@@ -37,3 +37,7 @@ required-features = ["security"]
 [[bin]]
 name = "ble_bas_peripheral_sec"
 required-features = ["security"]
+
+[patch.crates-io]
+# Pick up the current-thread waker fix from tokio-rs/tokio#8819.
+tokio = { git = "https://github.com/tokio-rs/tokio.git", rev = "97c2e8512a6334636b292f13a0759f40eee5b1c6" }
