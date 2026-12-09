@@ -1326,7 +1326,6 @@ pub struct ConnectionStorage<P> {
     #[cfg(feature = "legacy-pairing")]
     pub encryption_key_len: u8,
     pub l2cap_listening: bool,
-    /// The task waiting for an L2CAP connection request on this connection.
     pub l2cap_accept_waker: WakerRegistration,
     pub events: EventChannel,
     pub reassembly: PacketReassembly<P>,
