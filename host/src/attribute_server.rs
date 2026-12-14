@@ -202,13 +202,14 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
         F: FnOnce(&mut AttributeTable<'values, M, ATT_MAX>),
     {
         let p = place.as_mut_ptr();
-        // SAFETY: `p` points to valid, aligned, uninitialised memory. Each field is
-        // written exactly once below, before `assume_init_mut`.
+        // SAFETY: `p` points to valid, aligned, uninitialised memory, and
+        // `MaybeUninit<T>` has the same layout as `T`. Each field is written exactly
+        // once below, before `assume_init_mut`.
         unsafe {
-            let table = core::ptr::addr_of_mut!((*p).att_table);
-            AttributeTable::init_in_place(table);
-            build(&mut *table);
-            core::ptr::addr_of_mut!((*p).client_att_tables).write(ClientAttTables::new(&*table));
+            let table = &mut *core::ptr::addr_of_mut!((*p).att_table).cast::<core::mem::MaybeUninit<_>>();
+            let table = AttributeTable::init_in_place(table);
+            build(table);
+            core::ptr::addr_of_mut!((*p).client_att_tables).write(ClientAttTables::new(table));
             core::ptr::addr_of_mut!((*p)._p).write(PhantomData);
             place.assume_init_mut()
         }
