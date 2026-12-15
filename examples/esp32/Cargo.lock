@@ -142,13 +142,12 @@ dependencies = [
 
 [[package]]
 name = "bt-hci"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0048816dbf43511d51f46514fada281890aa0190ada5170cf7bbb66259b611e7"
+version = "0.11.1"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "bt-hci-transport",
  "btuuid",
- "embassy-sync 0.8.0",
+ "embassy-sync 0.7.2",
  "embedded-io 0.7.1",
  "embedded-io-async 0.7.0",
  "futures-intrusive",
@@ -160,8 +159,7 @@ dependencies = [
 [[package]]
 name = "bt-hci-transport"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ffb9819c69cf88877f5eebc8c5ade0ab50f2bf9475bbb3eb714d66c55b0cb64"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "embedded-io 0.7.1",
  "embedded-io-async 0.7.0",
@@ -602,7 +600,7 @@ dependencies = [
 [[package]]
 name = "embassy-crypto"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c#bd35bd7a7d19147c8bcae9c2eda99b25e597294c"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "unitrait",
 ]
@@ -610,7 +608,7 @@ dependencies = [
 [[package]]
 name = "embassy-crypto-rustcrypto"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c#bd35bd7a7d19147c8bcae9c2eda99b25e597294c"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "aes",
  "cipher",
@@ -733,6 +731,19 @@ dependencies = [
  "futures-core",
  "futures-sink",
  "heapless 0.9.3",
+]
+
+[[package]]
+name = "embassy-sync"
+version = "0.9.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
+dependencies = [
+ "critical-section",
+ "embedded-io-async 0.7.0",
+ "futures-core",
+ "futures-sink",
+ "heapless 0.9.3",
+ "mutex-traits",
 ]
 
 [[package]]
@@ -1793,6 +1804,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "mutex-traits"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3929f2b5633d29cf7b6624992e5f3c1e9334f1193423e12d17be4faf678cde3f"
+
+[[package]]
 name = "nb"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2536,7 +2553,7 @@ dependencies = [
  "embassy-crypto-rustcrypto",
  "embassy-embedded-hal",
  "embassy-executor",
- "embassy-sync 0.8.0",
+ "embassy-sync 0.9.0",
  "embedded-storage",
  "esp-alloc",
  "esp-backtrace",
@@ -2555,9 +2572,9 @@ dependencies = [
 name = "trouble-example-apps"
 version = "0.1.0"
 dependencies = [
- "bt-hci 0.11.0",
+ "bt-hci 0.11.1",
  "embassy-futures",
- "embassy-sync 0.8.0",
+ "embassy-sync 0.9.0",
  "embassy-time",
  "embedded-hal-async",
  "embedded-storage-async",
@@ -2574,10 +2591,10 @@ dependencies = [
 name = "trouble-host"
 version = "0.8.0"
 dependencies = [
- "bt-hci 0.11.0",
+ "bt-hci 0.11.1",
  "embassy-crypto",
  "embassy-futures",
- "embassy-sync 0.8.0",
+ "embassy-sync 0.9.0",
  "embassy-time",
  "embedded-io 0.7.1",
  "futures",

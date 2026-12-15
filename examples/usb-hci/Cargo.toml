@@ -13,8 +13,8 @@ embedded-io = { version = "0.7", features = ["std"] }
 env_logger = "0.11"
 log = "0.4"
 nusb = { version = "0.2.3", features = ["tokio"] }
-embassy-crypto-rand = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c", optional = true }
-embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c", optional = true, features = [
+embassy-crypto-rand = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a", optional = true }
+embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a", optional = true, features = [
     "embassy-crypto-aes128-ecb",
     "embassy-crypto-aes128-cmac",
     "embassy-crypto-p256-ecdh",
@@ -37,3 +37,8 @@ required-features = ["security"]
 [[bin]]
 name = "ble_bas_peripheral_sec"
 required-features = ["security"]
+
+[patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }

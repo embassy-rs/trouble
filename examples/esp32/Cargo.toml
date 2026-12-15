@@ -15,13 +15,13 @@ esp-radio = { version = "1.0.0-beta.0", features = ["ble", "log-04", "unstable"]
 esp-rtos = { version = "0.3.0", features = ["embassy", "esp-alloc", "esp-radio", "log-04"] }
 trouble-example-apps = { version = "0.1.0", path = "../apps", features = ["log", "security"] }
 trouble-host = { path = "../../host", features = ["default-packet-pool-mtu-255", "security"] }
-embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c", features = [
+embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a", features = [
     "embassy-crypto-aes128-ecb",
     "embassy-crypto-aes128-cmac",
     "embassy-crypto-p256-ecdh",
 ] }
-embassy-crypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c" }
-embassy-sync = "0.8"
+embassy-crypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-sync = "0.9"
 rand_chacha = { version = "0.3", default-features = false }
 
 # for 'ble_bas_peripheral_bonding'
@@ -71,6 +71,9 @@ required-features = ["security"]
 
 # Enable for using latest 'main'
 [patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
 esp-alloc =             { git = "https://github.com/embassy-rs/esp-hal.git", rev="7af0919e56e8298a7cb429da7f078757e350d842" }
 esp-backtrace =         { git = "https://github.com/embassy-rs/esp-hal.git", rev="7af0919e56e8298a7cb429da7f078757e350d842" }
 esp-bootloader-esp-idf ={ git = "https://github.com/embassy-rs/esp-hal.git", rev="7af0919e56e8298a7cb429da7f078757e350d842" }

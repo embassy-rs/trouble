@@ -6,9 +6,9 @@ license = "MIT OR Apache-2.0"
 publish = false
 
 [dependencies]
-embassy-stm32 = { version = "0.6.0", features = [ "defmt", "time-driver-any", "memory-x", "exti", "low-power", "executor-thread"]  }
+embassy-stm32 = { version = "0.6.0", features = [ "defmt", "time-driver-any", "memory-x", "low-power", "executor-thread"]  }
 embassy-stm32-wpan = { version = "0.1.0", features = ["defmt", "bt-hci", "wb-ble"] }
-embassy-sync = { version = "0.8.0", features = ["defmt"] }
+embassy-sync = { version = "0.9", features = ["defmt"] }
 embassy-executor = { version = "0.10.0", features = ["defmt"] }
 embassy-time = { version = "0.5.1", features = ["defmt", "defmt-timestamp-uptime", "tick-hz-32_768"] }
 embassy-net = { version = "0.9.1", features = ["defmt", "udp", "ipv6", "medium-ieee802154", ], optional = true }
@@ -27,7 +27,7 @@ static_cell = "2"
 
 [features]
 default = ["stm32wb55rg"]
-stm32wb55rg = [ "embassy-stm32-wpan/stm32wb55rg" ]
+stm32wb55rg = [ "embassy-stm32-wpan/stm32wb55rg", "embassy-stm32-wpan/wb-fw-1-25-0", "embassy-stm32-wpan/wb-stack-hci-layer" ]
 
 [[bin]] 
 name = "ble_bas_central"
@@ -36,9 +36,11 @@ name = "ble_bas_central"
 name = "ble_bas_peripheral"
 
 [patch.crates-io]
-embassy-stm32 = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
-embassy-stm32-wpan = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
-embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
-embassy-executor = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
-embassy-time = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
-embassy-net = { git = "https://github.com/embassy-rs/embassy.git", rev = "4e132c7cae97f142fa185aef765dd5f0459a04ba" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+embassy-stm32 = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-stm32-wpan = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-executor = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-time = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-net = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }

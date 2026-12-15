@@ -14,7 +14,7 @@ bitflags = "2"
 bt-hci = { version = "0.11", default-features = false, features = ["uuid"] }
 defmt = { version = "1.0.1", optional = true, features = ["alloc"] }
 embassy-futures = "0.1"
-embassy-sync = "0.8"
+embassy-sync = "0.9"
 embassy-time = "0.5"
 embedded-io = "0.7.1"
 embedded-io-async = "0.7.0"
@@ -29,3 +29,8 @@ tokio = { version = "1", features = ["full"] }
 
 [lints.rust]
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(test)'] }
+
+[patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }

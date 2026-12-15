@@ -11,7 +11,7 @@ cortex-m-rt = "0.7.0"
 cortex-m = { version = "0.7.6", features = ["critical-section-single-core"] }
 apache-nimble = { version = "0.1.0", features = ["port-layer-embassy", "nrf52840", "controller"] }
 embassy-time = { version = "0.5.0", features = ["defmt", "defmt-timestamp-uptime"] }
-embassy-sync = "0.6.0"
+embassy-sync = "0.9"
 embassy-futures = "0.1.0"
 embassy-executor = { version = "0.10.0", features = ["defmt", "executor-thread", "platform-cortex-m"] }
 embassy-nrf = { version = "0.3.0", features = ["defmt", "nfc-pins-as-gpio", "time-driver-rtc1", "nrf52840"] }
@@ -19,6 +19,9 @@ trouble-example-apps = { version = "0.1.0", path = "../apps", features = ["defmt
 static_cell = "1.0.0"
 
 [patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
 apache-nimble = { git = "https://github.com/benbrittain/apache-nimble-sys.git", branch = "master" }
 
 [profile.dev]

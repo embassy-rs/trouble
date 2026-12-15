@@ -7,7 +7,7 @@ edition = "2021"
 env_logger = "0.10.0"
 log = "0.4"
 embedded-io-adapters = { version = "0.7", features = ["tokio-1"] }
-embassy-sync = { version = "0.8", features = ["log"] }
+embassy-sync = { version = "0.9", features = ["log"] }
 embassy-time = { version = "0.5", features = ["log", "std", "generic-queue-8"] }
 critical-section = { version = "1.1", features = ["std"] }
 tokio = { version = "1", features = ["full"] }
@@ -28,3 +28,9 @@ required-features = ["security"]
 [[bin]]
 name = "ble_bas_peripheral_sec"
 required-features = ["security"]
+
+[patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-serial = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }

@@ -8,11 +8,11 @@ default = ["nrf52840"]
 nrf52840 = ["embassy-nrf/nrf52840", "nrf-sdc/nrf52840"]
 
 [dependencies]
-embassy-executor = { version = "0.10", default-features = false, features = ["defmt", "executor-interrupt", "executor-thread", "platform-cortex-m"] }
+embassy-executor = { version = "0.10", default-features = false, features = ["defmt", "executor-interrupt", "unsafe-assume-single-core", "executor-thread", "platform-cortex-m"] }
 embassy-time = { version = "0.5.0", default-features = false, features = ["defmt", "defmt-timestamp-uptime"] }
 embassy-nrf = { version = "0.11.0", default-features = false, features = ["defmt", "time-driver-rtc1", "unstable-pac", "rt"] }
 embassy-futures = { version = "0.1.2", features = ["defmt"] }
-embassy-sync = { version = "0.8", features = ["defmt"] }
+embassy-sync = { version = "0.9", features = ["defmt"] }
 
 futures = { version = "0.3.31", default-features = false, features = ["async-await"] }
 nrf-sdc = { version = "0.4.0", default-features = false, features = ["central", "peripheral", "defmt"] }
@@ -30,12 +30,12 @@ critical-section = "1"
 cortex-m = "0.7.7"
 cortex-m-rt = "0.7.5"
 static_cell = "2.1.1"
-embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c", features = [
+embassy-crypto-rustcrypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a", features = [
     "embassy-crypto-aes128-ecb",
     "embassy-crypto-aes128-cmac",
     "embassy-crypto-p256-ecdh",
 ] }
-embassy-crypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "bd35bd7a7d19147c8bcae9c2eda99b25e597294c" }
+embassy-crypto = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
 rand_chacha = { version = "0.3", default-features = false }
 embedded-alloc = { version = "0.7.0", default-features = false, features = ["llff"] }
 
@@ -43,17 +43,19 @@ embedded-alloc = { version = "0.7.0", default-features = false, features = ["llf
 debug = 2
 
 [patch.crates-io]
-embassy-embedded-hal = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-executor = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-futures = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-nrf = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-time = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-time-driver = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-time-queue-utils = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-hal-internal = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-usb-driver = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
-embassy-executor-timer-queue = { git = "https://github.com/embassy-rs/embassy.git", rev = "6c336dce4a3b693f58a768378b6b860ffb25869d" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+embassy-embedded-hal = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-executor = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-futures = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-nrf = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-time = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-time-driver = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-time-queue-utils = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-hal-internal = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-usb-driver = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+embassy-executor-timer-queue = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
 #embassy-executor = {path = "../../../embassy/embassy-executor"}
 #embassy-time-queue-utils = {path = "../../../embassy/embassy-time-queue-utils"}
 #embassy-sync = {path = "../../../embassy/embassy-sync"}
@@ -62,12 +64,12 @@ embassy-executor-timer-queue = { git = "https://github.com/embassy-rs/embassy.gi
 #embassy-time-driver = {path = "../../../embassy/embassy-time-driver"}
 #embassy-embedded-hal = {path = "../../../embassy/embassy-embedded-hal"}
 #embassy-hal-internal = {path = "../../../embassy/embassy-hal-internal"}
-# embassy-executor = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-nrf = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-sync = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-futures = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-time = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-time-driver = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-# embassy-embedded-hal = {git = "https://github.com/embassy-rs/embassy.git", rev="3cd51e6d8eb6aff8b0d64d9e56a75a538bcfc65a"}
-nrf-sdc = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "6a091b50e17025116c1cabe83e265ead3c67c8b5"}
-nrf-mpsl = { git = "https://github.com/alexmoon/nrf-sdc.git", rev = "6a091b50e17025116c1cabe83e265ead3c67c8b5"}
+# embassy-executor = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-nrf = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-sync = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-futures = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-time = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-time-driver = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+# embassy-embedded-hal = {git = "https://github.com/embassy-rs/embassy.git", rev="88d43b66b800d6d5e7483214b35f866c0870f41a"}
+nrf-sdc = { git = "https://github.com/akiles-dev/nrf-sdc.git", rev = "5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167" }
+nrf-mpsl = { git = "https://github.com/akiles-dev/nrf-sdc.git", rev = "5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167" }

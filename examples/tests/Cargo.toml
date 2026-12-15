@@ -25,7 +25,7 @@ embedded-io-adapters = { version = "0.7", features = ["tokio-1"] }
 embedded-io-async = { version = "0.7" }
 embedded-io = { version = "0.7" }
 critical-section = { version = "1", features = ["std"] }
-embassy-sync = "0.8"
+embassy-sync = "0.9"
 embassy-time = { version = "0.5", features = ["std", "generic-queue-8"] }
 tokio-serial = "5.4"
 tokio-util = "0.7"
@@ -34,4 +34,8 @@ anyhow = "1"
 tempfile = "3.15"
 
 [patch.crates-io]
+embassy-sync = { git = "https://github.com/embassy-rs/embassy.git", rev = "88d43b66b800d6d5e7483214b35f866c0870f41a" }
+bt-hci = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-transport = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
+bt-hci-serial = { git = "https://github.com/embassy-rs/bt-hci.git", rev = "6ee17d4d2daed9231a66062ac7107a8a6c508c64" }
 hilbench-agent = { git = "https://github.com/lulf/hilbench.git", rev = "f45627c9df1af76efa231e15f824dc23894a0cd4" }
