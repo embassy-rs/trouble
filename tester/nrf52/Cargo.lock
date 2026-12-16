@@ -92,9 +92,8 @@ dependencies = [
 
 [[package]]
 name = "bt-hci"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0048816dbf43511d51f46514fada281890aa0190ada5170cf7bbb66259b611e7"
+version = "0.11.1"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "bt-hci-transport",
  "btuuid",
@@ -110,8 +109,7 @@ dependencies = [
 [[package]]
 name = "bt-hci-transport"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ffb9819c69cf88877f5eebc8c5ade0ab50f2bf9475bbb3eb714d66c55b0cb64"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "defmt 1.1.1",
  "embedded-io",
@@ -507,16 +505,7 @@ dependencies = [
 [[package]]
 name = "embassy-crypto"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
-dependencies = [
- "defmt 1.1.1",
- "unitrait",
-]
-
-[[package]]
-name = "embassy-crypto"
-version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c#bd35bd7a7d19147c8bcae9c2eda99b25e597294c"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
  "unitrait",
@@ -525,21 +514,21 @@ dependencies = [
 [[package]]
 name = "embassy-crypto-rustcrypto"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c#bd35bd7a7d19147c8bcae9c2eda99b25e597294c"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "aes",
  "cipher",
  "cmac",
  "digest",
  "elliptic-curve",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c)",
+ "embassy-crypto",
  "p256",
 ]
 
 [[package]]
 name = "embassy-embedded-hal"
 version = "0.6.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
  "embassy-futures",
@@ -555,7 +544,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor"
 version = "0.10.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "cordyceps",
  "cortex-m",
@@ -570,7 +559,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor-macros"
 version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -580,7 +569,7 @@ dependencies = [
 [[package]]
 name = "embassy-executor-timer-queue"
 version = "0.1.1"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "unitrait",
 ]
@@ -588,7 +577,7 @@ dependencies = [
 [[package]]
 name = "embassy-futures"
 version = "0.1.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
 ]
@@ -596,7 +585,7 @@ dependencies = [
 [[package]]
 name = "embassy-hal-internal"
 version = "0.5.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "cortex-m",
  "critical-section",
@@ -606,7 +595,7 @@ dependencies = [
 [[package]]
 name = "embassy-nrf"
 version = "0.11.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "bitflags 2.13.1",
  "cortex-m",
@@ -614,7 +603,7 @@ dependencies = [
  "critical-section",
  "defmt 1.1.1",
  "document-features",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d)",
+ "embassy-crypto",
  "embassy-embedded-hal",
  "embassy-futures",
  "embassy-hal-internal",
@@ -636,8 +625,8 @@ dependencies = [
 
 [[package]]
 name = "embassy-sync"
-version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+version = "0.9.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "critical-section",
  "defmt 1.1.1",
@@ -650,8 +639,8 @@ dependencies = [
 
 [[package]]
 name = "embassy-time"
-version = "0.5.1"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+version = "0.5.2"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "critical-section",
  "defmt 1.1.1",
@@ -665,8 +654,8 @@ dependencies = [
 
 [[package]]
 name = "embassy-time-driver"
-version = "0.2.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+version = "0.2.3"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "document-features",
 ]
@@ -674,7 +663,7 @@ dependencies = [
 [[package]]
 name = "embassy-time-queue-utils"
 version = "0.3.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "embassy-executor-timer-queue",
  "heapless",
@@ -683,20 +672,19 @@ dependencies = [
 [[package]]
 name = "embassy-usb-driver"
 version = "0.3.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
 ]
 
 [[package]]
 name = "embassy-usb-synopsys-otg"
-version = "0.4.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=6c336dce4a3b693f58a768378b6b860ffb25869d#6c336dce4a3b693f58a768378b6b860ffb25869d"
+version = "0.5.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "critical-section",
  "defmt 1.1.1",
  "document-features",
- "embassy-hal-internal",
  "embassy-sync",
  "embassy-usb-driver",
  "portable-atomic",
@@ -1109,7 +1097,7 @@ dependencies = [
 [[package]]
 name = "nrf-mpsl"
 version = "0.4.0"
-source = "git+https://github.com/alexmoon/nrf-sdc.git?rev=6a091b50e17025116c1cabe83e265ead3c67c8b5#6a091b50e17025116c1cabe83e265ead3c67c8b5"
+source = "git+https://github.com/akiles-dev/nrf-sdc.git?rev=5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167#5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167"
 dependencies = [
  "cfg-if",
  "cortex-m",
@@ -1126,7 +1114,7 @@ dependencies = [
 [[package]]
 name = "nrf-mpsl-sys"
 version = "0.3.0"
-source = "git+https://github.com/alexmoon/nrf-sdc.git?rev=6a091b50e17025116c1cabe83e265ead3c67c8b5#6a091b50e17025116c1cabe83e265ead3c67c8b5"
+source = "git+https://github.com/akiles-dev/nrf-sdc.git?rev=5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167#5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167"
 dependencies = [
  "bindgen",
  "doxygen-rs",
@@ -1135,7 +1123,7 @@ dependencies = [
 [[package]]
 name = "nrf-pac"
 version = "0.4.0"
-source = "git+https://github.com/embassy-rs/nrf-pac?rev=1a98ef999ca8dc8bc681090c2ca1248f4f4a6790#1a98ef999ca8dc8bc681090c2ca1248f4f4a6790"
+source = "git+https://github.com/embassy-rs/nrf-pac?rev=8130959d450314f5562502bbd7a33372541cc034#8130959d450314f5562502bbd7a33372541cc034"
 dependencies = [
  "cortex-m",
  "cortex-m-rt",
@@ -1144,7 +1132,7 @@ dependencies = [
 [[package]]
 name = "nrf-sdc"
 version = "0.4.0"
-source = "git+https://github.com/alexmoon/nrf-sdc.git?rev=6a091b50e17025116c1cabe83e265ead3c67c8b5#6a091b50e17025116c1cabe83e265ead3c67c8b5"
+source = "git+https://github.com/akiles-dev/nrf-sdc.git?rev=5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167#5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167"
 dependencies = [
  "bt-hci",
  "bt-hci-transport",
@@ -1162,7 +1150,7 @@ dependencies = [
 [[package]]
 name = "nrf-sdc-sys"
 version = "0.3.0"
-source = "git+https://github.com/alexmoon/nrf-sdc.git?rev=6a091b50e17025116c1cabe83e265ead3c67c8b5#6a091b50e17025116c1cabe83e265ead3c67c8b5"
+source = "git+https://github.com/akiles-dev/nrf-sdc.git?rev=5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167#5e9d0ebf3fec4bd3ed40dba3cd6dd266d687b167"
 dependencies = [
  "bindgen",
  "doxygen-rs",
@@ -1673,7 +1661,7 @@ version = "0.8.0"
 dependencies = [
  "bt-hci",
  "defmt 1.1.1",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c)",
+ "embassy-crypto",
  "embassy-futures",
  "embassy-sync",
  "embassy-time",
@@ -1724,7 +1712,7 @@ dependencies = [
  "critical-section",
  "defmt 1.1.1",
  "defmt-rtt",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c)",
+ "embassy-crypto",
  "embassy-crypto-rustcrypto",
  "embassy-executor",
  "embassy-futures",

@@ -13,20 +13,11 @@ dependencies = [
 
 [[package]]
 name = "aligned"
-version = "0.3.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3a785a543aea40f5e4e2e93bb2655d31bc21bb391fff65697150973e383f16bb"
-dependencies = [
- "as-slice 0.1.5",
-]
-
-[[package]]
-name = "aligned"
 version = "0.4.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee4508988c62edf04abd8d92897fca0c2995d907ce1dfeaf369dac3716a40685"
 dependencies = [
- "as-slice 0.2.1",
+ "as-slice",
 ]
 
 [[package]]
@@ -36,18 +27,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ae221649c9976a6f6c56ae1facf410f3ddb33cc661c4b7b61020a912d4237fbc"
 dependencies = [
  "libc",
-]
-
-[[package]]
-name = "as-slice"
-version = "0.1.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "45403b49e3954a4b8428a0ac21a4b7afadccf92bfd96273f1a58cd4812496ae0"
-dependencies = [
- "generic-array 0.12.4",
- "generic-array 0.13.3",
- "generic-array 0.14.9",
- "stable_deref_trait",
 ]
 
 [[package]]
@@ -87,12 +66,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ac07cdecf99051d9a5238b80f35af32cdeba5b336e55d957b318b50137e18da5"
 
 [[package]]
-name = "bit_field"
-version = "0.10.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "1e4b40c7323adcfc0a41c4b88143ed58346ff65a288fc144329c5c45e05d70c6"
-
-[[package]]
 name = "bitfield"
 version = "0.13.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -116,7 +89,7 @@ version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "44c051592f59fe68053524b4c4935249b806f72c1f544cfb7abe4f57c3be258e"
 dependencies = [
- "aligned 0.4.3",
+ "aligned",
 ]
 
 [[package]]
@@ -130,16 +103,15 @@ dependencies = [
 
 [[package]]
 name = "bt-hci"
-version = "0.11.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0048816dbf43511d51f46514fada281890aa0190ada5170cf7bbb66259b611e7"
+version = "0.11.1"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "bt-hci-transport",
  "btuuid",
  "defmt 1.1.1",
  "embassy-sync",
- "embedded-io 0.7.1",
- "embedded-io-async 0.7.0",
+ "embedded-io",
+ "embedded-io-async",
  "futures-intrusive",
  "heapless",
 ]
@@ -147,12 +119,11 @@ dependencies = [
 [[package]]
 name = "bt-hci-transport"
 version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "2ffb9819c69cf88877f5eebc8c5ade0ab50f2bf9475bbb3eb714d66c55b0cb64"
+source = "git+https://github.com/embassy-rs/bt-hci.git?rev=6ee17d4d2daed9231a66062ac7107a8a6c508c64#6ee17d4d2daed9231a66062ac7107a8a6c508c64"
 dependencies = [
  "defmt 1.1.1",
- "embedded-io 0.7.1",
- "embedded-io-async 0.7.0",
+ "embedded-io",
+ "embedded-io-async",
 ]
 
 [[package]]
@@ -235,19 +206,6 @@ name = "core-foundation-sys"
 version = "0.8.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "773648b94d0e5d620f64f280777445740e61fe701025087ec8b57f45c791888b"
-
-[[package]]
-name = "cortex-m"
-version = "0.6.7"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9075300b07c6a56263b9b582c214d0ff037b00d45ec9fde1cc711490c56f1bb9"
-dependencies = [
- "aligned 0.3.5",
- "bare-metal",
- "bitfield",
- "cortex-m 0.7.9",
- "volatile-register",
-]
 
 [[package]]
 name = "cortex-m"
@@ -351,7 +309,7 @@ dependencies = [
  "proc-macro2",
  "quote",
  "strsim",
- "syn 3.0.5",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -373,7 +331,7 @@ checksum = "2ac7135c3ef02b2f7833bbeb1be5ba7f966dcde8a87c6b87f65a778d71a02785"
 dependencies = [
  "darling_core 0.24.1",
  "quote",
- "syn 3.0.5",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -468,16 +426,7 @@ checksum = "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be"
 [[package]]
 name = "embassy-crypto"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
-dependencies = [
- "defmt 1.1.1",
- "unitrait",
-]
-
-[[package]]
-name = "embassy-crypto"
-version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c#bd35bd7a7d19147c8bcae9c2eda99b25e597294c"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
  "unitrait",
@@ -486,10 +435,10 @@ dependencies = [
 [[package]]
 name = "embassy-embedded-hal"
 version = "0.6.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
- "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
+ "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a)",
  "embassy-sync",
  "embassy-time",
  "embedded-hal 0.2.7",
@@ -497,13 +446,12 @@ dependencies = [
  "embedded-hal-async",
  "embedded-storage",
  "embedded-storage-async",
- "nb 1.1.0",
 ]
 
 [[package]]
 name = "embassy-executor"
 version = "0.10.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "cordyceps",
  "critical-section",
@@ -517,18 +465,17 @@ dependencies = [
 [[package]]
 name = "embassy-executor-macros"
 version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "darling 0.20.11",
  "proc-macro2",
  "quote",
- "syn 2.0.119",
+ "syn 3.0.10",
 ]
 
 [[package]]
 name = "embassy-executor-timer-queue"
 version = "0.1.1"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "unitrait",
 ]
@@ -542,30 +489,28 @@ checksum = "dc2d050bdc5c21e0862a89256ed8029ae6c290a93aecefc73084b3002cdebb01"
 [[package]]
 name = "embassy-futures"
 version = "0.1.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 
 [[package]]
 name = "embassy-hal-internal"
 version = "0.5.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "cortex-m 0.7.9",
+ "cortex-m",
  "critical-section",
  "defmt 1.1.1",
- "num-traits",
 ]
 
 [[package]]
 name = "embassy-net"
 version = "0.9.1"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
  "document-features",
- "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
  "embassy-sync",
  "embassy-time",
- "embedded-io-async 0.7.0",
+ "embedded-io-async",
  "heapless",
  "xarxa",
  "xarxa-driver",
@@ -574,7 +519,7 @@ dependencies = [
 [[package]]
 name = "embassy-ptp-driver"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
 ]
@@ -582,23 +527,20 @@ dependencies = [
 [[package]]
 name = "embassy-stm32"
 version = "0.6.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "aligned 0.4.3",
- "bit_field",
+ "aligned",
  "bitflags 2.13.2",
- "block-device-driver",
- "cfg-if",
- "cortex-m 0.7.9",
+ "cortex-m",
  "cortex-m-rt",
  "critical-section",
  "defmt 1.1.1",
  "document-features",
  "dsp-fixedpoint",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
+ "embassy-crypto",
  "embassy-embedded-hal",
  "embassy-executor",
- "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
+ "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a)",
  "embassy-hal-internal",
  "embassy-ptp-driver",
  "embassy-sync",
@@ -611,27 +553,18 @@ dependencies = [
  "embedded-hal 0.2.7",
  "embedded-hal 1.0.0",
  "embedded-hal-async",
- "embedded-hal-nb",
- "embedded-io 0.7.1",
- "embedded-io-async 0.7.0",
+ "embedded-io",
+ "embedded-io-async",
  "embedded-storage",
  "embedded-storage-async",
- "futures-util",
  "heapless",
  "nb 1.1.0",
- "once_cell",
  "proc-macro2",
  "quote",
- "rand_core 0.10.1",
- "rand_core 0.6.4",
- "rand_core 0.9.5",
- "regex",
+ "rand_core",
  "sdio",
- "sdio-host",
- "static_assertions",
  "stm32-fmc",
  "stm32-metapac",
- "trait-set",
  "vcell",
  "xarxa-driver",
 ]
@@ -639,49 +572,43 @@ dependencies = [
 [[package]]
 name = "embassy-stm32-wpan"
 version = "0.1.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "aligned 0.4.3",
- "bit_field",
+ "aligned",
  "bt-hci",
- "cortex-m 0.7.9",
+ "cortex-m",
  "critical-section",
  "defmt 1.1.1",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
- "embassy-embedded-hal",
- "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba)",
+ "embassy-crypto",
+ "embassy-futures 0.1.2 (git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a)",
  "embassy-hal-internal",
  "embassy-stm32",
  "embassy-sync",
  "embassy-time",
- "embedded-io 0.7.1",
- "futures-intrusive",
- "futures-util",
+ "embedded-io",
  "heapless",
- "stm32-device-signature",
  "stm32wb-hci",
 ]
 
 [[package]]
 name = "embassy-sync"
-version = "0.8.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+version = "0.9.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "cfg-if",
  "critical-section",
  "defmt 1.1.1",
- "embedded-io-async 0.7.0",
+ "embedded-io-async",
  "futures-core",
  "futures-sink",
  "heapless",
+ "mutex-traits",
 ]
 
 [[package]]
 name = "embassy-time"
-version = "0.5.1"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+version = "0.5.2"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
- "cfg-if",
  "critical-section",
  "defmt 1.1.1",
  "document-features",
@@ -694,8 +621,8 @@ dependencies = [
 
 [[package]]
 name = "embassy-time-driver"
-version = "0.2.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+version = "0.2.3"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "document-features",
 ]
@@ -703,7 +630,7 @@ dependencies = [
 [[package]]
 name = "embassy-time-queue-utils"
 version = "0.3.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "embassy-executor-timer-queue",
  "heapless",
@@ -711,19 +638,18 @@ dependencies = [
 
 [[package]]
 name = "embassy-usb-driver"
-version = "0.2.2"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+version = "0.3.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
  "defmt 1.1.1",
- "embedded-io-async 0.6.1",
- "embedded-io-async 0.7.0",
 ]
 
 [[package]]
 name = "embassy-usb-synopsys-otg"
-version = "0.4.0"
-source = "git+https://github.com/embassy-rs/embassy.git?rev=4e132c7cae97f142fa185aef765dd5f0459a04ba#4e132c7cae97f142fa185aef765dd5f0459a04ba"
+version = "0.5.0"
+source = "git+https://github.com/embassy-rs/embassy.git?rev=88d43b66b800d6d5e7483214b35f866c0870f41a#88d43b66b800d6d5e7483214b35f866c0870f41a"
 dependencies = [
+ "critical-section",
  "defmt 1.1.1",
  "document-features",
  "embassy-sync",
@@ -766,22 +692,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "embedded-hal-nb"
-version = "1.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "fba4268c14288c828995299e59b12babdbe170f6c6d73731af1b4648142e8605"
-dependencies = [
- "embedded-hal 1.0.0",
- "nb 1.1.0",
-]
-
-[[package]]
-name = "embedded-io"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "edd0f118536f44f5ccd48bcb8b111bdc3de888b58c74639dfb034a357d0f206d"
-
-[[package]]
 name = "embedded-io"
 version = "0.7.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -792,21 +702,12 @@ dependencies = [
 
 [[package]]
 name = "embedded-io-async"
-version = "0.6.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "3ff09972d4073aa8c299395be75161d582e7629cd663171d62af73c8d50dba3f"
-dependencies = [
- "embedded-io 0.6.1",
-]
-
-[[package]]
-name = "embedded-io-async"
 version = "0.7.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "2564b9f813c544241430e147d8bc454815ef9ac998878d30cc3055449f7fd4c0"
 dependencies = [
  "defmt 1.1.1",
- "embedded-io 0.7.1",
+ "embedded-io",
 ]
 
 [[package]]
@@ -938,34 +839,6 @@ dependencies = [
  "rustversion",
  "windows-link",
  "windows-result",
-]
-
-[[package]]
-name = "generic-array"
-version = "0.12.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ffdf9f34f1447443d37393cc6c2b8313aebddcd96906caf34e54c68d8e57d7bd"
-dependencies = [
- "typenum",
-]
-
-[[package]]
-name = "generic-array"
-version = "0.13.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f797e67af32588215eaaab8327027ee8e71b9dd0b2b26996aedf20c030fce309"
-dependencies = [
- "typenum",
-]
-
-[[package]]
-name = "generic-array"
-version = "0.14.9"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4bb6743198531e02858aeaea5398fcc883e71851fcbcb5a2f773e2fb6cb1edf2"
-dependencies = [
- "typenum",
- "version_check",
 ]
 
 [[package]]
@@ -1212,6 +1085,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "mutex-traits"
+version = "1.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3929f2b5633d29cf7b6624992e5f3c1e9334f1193423e12d17be4faf678cde3f"
+
+[[package]]
 name = "nb"
 version = "0.1.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1255,10 +1134,6 @@ name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50"
-dependencies = [
- "critical-section",
- "portable-atomic",
-]
 
 [[package]]
 name = "panic-probe"
@@ -1266,7 +1141,7 @@ version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "fd402d00b0fb94c5aee000029204a46884b1262e0c443f166d86d2c0747e1a1a"
 dependencies = [
- "cortex-m 0.7.9",
+ "cortex-m",
  "defmt 1.1.1",
 ]
 
@@ -1317,18 +1192,6 @@ dependencies = [
 
 [[package]]
 name = "rand_core"
-version = "0.6.4"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ec0be4795e2f6a28069bec0b5ff3e2ac9bafc99e6a9a7dc3547996c5c816922c"
-
-[[package]]
-name = "rand_core"
-version = "0.9.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "76afc826de14238e6e8c374ddcc1fa19e374fd8dd986b0d2af0d02377261d83c"
-
-[[package]]
-name = "rand_core"
 version = "0.10.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63b8176103e19a2643978565ca18b50549f6101881c443590420e4dc998a3c69"
@@ -1350,19 +1213,7 @@ checksum = "92ecd8964f8453721699a1ed72037b0db49ce2f5a5138486ee89bed6f67cdf3a"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.5",
-]
-
-[[package]]
-name = "regex"
-version = "1.13.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f020237b6c8eed93db2e2cb53c00c60a8e1bc73da7d073199a1180401450218d"
-dependencies = [
- "aho-corasick",
- "memchr",
- "regex-automata",
- "regex-syntax",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1439,18 +1290,12 @@ version = "0.5.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6f7328e9dbad1337ef2d94a8404428a42d77a9916cda7c2e51287a1998da9afb"
 dependencies = [
- "aligned 0.4.3",
+ "aligned",
  "block-device-driver",
  "defmt 1.1.1",
  "embedded-hal 1.0.0",
  "embedded-hal-async",
 ]
-
-[[package]]
-name = "sdio-host"
-version = "0.9.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b328e2cb950eeccd55b7f55c3a963691455dcd044cfb5354f0c5e68d2c2d6ee2"
 
 [[package]]
 name = "semver"
@@ -1494,7 +1339,7 @@ checksum = "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.5",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1549,7 +1394,7 @@ dependencies = [
  "darling 0.24.1",
  "proc-macro2",
  "quote",
- "syn 3.0.5",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1586,27 +1431,12 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "6ce2be8dc25455e1f91df71bfa12ad37d7af1092ae736f3a6cd0e37bc7810596"
 
 [[package]]
-name = "static_assertions"
-version = "1.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a2eb9349b6444b326872e140eb1cf5e7c522154d69e7a0ffb0fb81c06b37543f"
-
-[[package]]
 name = "static_cell"
 version = "2.1.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "0530892bb4fa575ee0da4b86f86c667132a94b74bb72160f58ee5a4afec74c23"
 dependencies = [
  "portable-atomic",
-]
-
-[[package]]
-name = "stm32-device-signature"
-version = "0.3.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e262c8060b3ea4cc462d5b3869147e300357917bc3255dd9f0fe36ff4195bcf0"
-dependencies = [
- "cortex-m 0.6.7",
 ]
 
 [[package]]
@@ -1621,18 +1451,17 @@ dependencies = [
 [[package]]
 name = "stm32-metapac"
 version = "21.0.0"
-source = "git+https://github.com/embassy-rs/stm32-data-generated?tag=stm32-data-37a22f31552ba1fd29b3ef192c4578b84abee6e1#b99bf17d58e6a8d385faf4b87b5f310ca2c057a0"
+source = "git+https://github.com/embassy-rs/stm32-data-generated?tag=stm32-data-214ac0fcc157e43fee386ece065208b4a55393e5#871728df1eb89c64b5ecfe22c43625ca235fc587"
 dependencies = [
- "cortex-m 0.7.9",
+ "cortex-m",
  "cortex-m-rt",
- "defmt 1.1.1",
 ]
 
 [[package]]
 name = "stm32wb-catalog"
-version = "0.1.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9f695598b379fbf20d40ac3e8a9c5f3c6e5e1a9fe6ea73d2cd0d53692e824f69"
+checksum = "6e3c88448f3a80690f842e114cc7f1cdd86447ec8c1062c10ac24c96a0a11d2e"
 dependencies = [
  "itertools",
  "serde",
@@ -1643,24 +1472,23 @@ dependencies = [
 
 [[package]]
 name = "stm32wb-hci"
-version = "0.20.0"
+version = "0.23.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9bf73a81c3aec90038106eea32b449628301d5c27337b7f16c6b2020014fa73f"
+checksum = "259c338d1487daf6d824fa8050ca0fd5318e9fcd180e88395913634261392b6b"
 dependencies = [
  "bt-hci",
  "bt-hci-transport",
- "critical-section",
  "defmt 1.1.1",
- "embedded-io 0.7.1",
- "embedded-io-async 0.7.0",
+ "embedded-io",
+ "embedded-io-async",
  "stm32wb-hci-macros",
 ]
 
 [[package]]
 name = "stm32wb-hci-macros"
-version = "0.1.0"
+version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "bc3d582558e7ebd44dcc18374504653f50d501d1c44ab76c408a4d92689bae67"
+checksum = "894811d0a5e0be80cf233c95f526007f827700ef7d21a0cb18a820daf15fe8a3"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1676,17 +1504,6 @@ checksum = "7da8b5736845d9f2fcb837ea5d9e2628564b3b043a70948a3f0b778838c5fb4f"
 
 [[package]]
 name = "syn"
-version = "1.0.109"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "72b64191b275b66ffe2469e8af2c1cfe3bafa67b529ead792a6d0160888b4237"
-dependencies = [
- "proc-macro2",
- "quote",
- "unicode-ident",
-]
-
-[[package]]
-name = "syn"
 version = "2.0.119"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297"
@@ -1698,9 +1515,9 @@ dependencies = [
 
 [[package]]
 name = "syn"
-version = "3.0.5"
+version = "3.0.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "12df2e0110f65b775f769bb17ef989067a1d931b2eb822bd4346631eeada89f9"
+checksum = "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -1724,7 +1541,7 @@ checksum = "bc04cd3e1236dd4a98afca4569f2deb3f120e5422a4023be2cb683f8486292af"
 dependencies = [
  "proc-macro2",
  "quote",
- "syn 3.0.5",
+ "syn 3.0.10",
 ]
 
 [[package]]
@@ -1873,17 +1690,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "trait-set"
-version = "0.3.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "b79e2e9c9ab44c6d7c20d5976961b47e8f49ac199154daa514b77cd1ab536625"
-dependencies = [
- "proc-macro2",
- "quote",
- "syn 1.0.109",
-]
-
-[[package]]
 name = "trouble-example-apps"
 version = "0.1.0"
 dependencies = [
@@ -1905,11 +1711,11 @@ version = "0.8.0"
 dependencies = [
  "bt-hci",
  "defmt 1.1.1",
- "embassy-crypto 0.1.0 (git+https://github.com/embassy-rs/embassy.git?rev=bd35bd7a7d19147c8bcae9c2eda99b25e597294c)",
+ "embassy-crypto",
  "embassy-futures 0.1.2 (registry+https://github.com/rust-lang/crates.io-index)",
  "embassy-sync",
  "embassy-time",
- "embedded-io 0.7.1",
+ "embedded-io",
  "futures",
  "heapless",
  "static_cell",
@@ -1933,7 +1739,7 @@ dependencies = [
 name = "trouble-stm32wb-examples"
 version = "0.1.0"
 dependencies = [
- "cortex-m 0.7.9",
+ "cortex-m",
  "cortex-m-rt",
  "defmt 1.1.1",
  "defmt-rtt",
@@ -2010,12 +1816,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "77439c1b53d2303b20d9459b1ade71a83c716e3f9c34f3228c00e6f185d6c002"
 
 [[package]]
-name = "version_check"
-version = "0.9.5"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a"
-
-[[package]]
 name = "void"
 version = "1.0.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2062,7 +1862,7 @@ dependencies = [
  "bumpalo",
  "proc-macro2",
  "quote",
- "syn 3.0.5",
+ "syn 3.0.10",
  "wasm-bindgen-shared",
 ]
 
@@ -2154,8 +1954,9 @@ dependencies = [
 
 [[package]]
 name = "xarxa"
-version = "0.1.0"
-source = "git+https://github.com/embassy-rs/xarxa?rev=93228f1ec64720122016be52be4671e413fa92a9#93228f1ec64720122016be52be4671e413fa92a9"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "96c832cbeebb460dd3e339ef1b29a003ced571ad5d45321d4c680f997c49626a"
 dependencies = [
  "bitflags 2.13.2",
  "byteorder",
@@ -2168,8 +1969,9 @@ dependencies = [
 
 [[package]]
 name = "xarxa-driver"
-version = "0.1.0"
-source = "git+https://github.com/embassy-rs/xarxa?rev=93228f1ec64720122016be52be4671e413fa92a9#93228f1ec64720122016be52be4671e413fa92a9"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "62f8d7643968c61ee94501a2ca16fe40d24354aeaa17168422000567056f9a15"
 dependencies = [
  "defmt 1.1.1",
  "document-features",

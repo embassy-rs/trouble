@@ -6,7 +6,7 @@ extern crate alloc;
 use defmt::{error, info, unwrap, warn};
 use defmt_rtt as _;
 use embassy_executor::Spawner;
-use embassy_nrf::buffered_uarte::{self, BufferedUarte};
+use embassy_nrf::buffered_uarte::BufferedUarte;
 use embassy_nrf::gpio::{Input, Pull};
 use embassy_nrf::interrupt::InterruptExt;
 use embassy_nrf::mode::Async;
@@ -130,13 +130,13 @@ async fn main(spawner: Spawner) -> ! {
     let sdc = unwrap!(build_sdc(sdc_p, &mut rng, mpsl, &mut sdc_mem));
 
     let mut uart_config = embassy_nrf::uarte::Config::default();
-    uart_config.baudrate = buffered_uarte::Baudrate::Baud115200;
-    uart_config.parity = buffered_uarte::Parity::Excluded;
+    uart_config.baudrate = 115_200;
+    uart_config.parity = embassy_nrf::uarte::Parity::ParityNone;
     static RX_BUF: StaticCell<[u8; 512]> = StaticCell::new();
     static TX_BUF: StaticCell<[u8; 512]> = StaticCell::new();
     let rx_buf = RX_BUF.init([0u8; 512]);
     let tx_buf = TX_BUF.init([0u8; 512]);
-    let uart = BufferedUarte::new_with_rtscts(
+    let uart = unwrap!(BufferedUarte::new_with_rtscts(
         p.UARTE0,
         p.P0_06,
         p.P0_08,
@@ -150,7 +150,7 @@ async fn main(spawner: Spawner) -> ! {
         tx_buf,
         rx_buf,
         uart_config,
-    );
+    ));
     let (tx, rx) = uart.split();
 
     let ficr = embassy_nrf::pac::FICR;
