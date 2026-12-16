@@ -272,7 +272,7 @@ impl Inner {
             handle,
             peer_identity,
         } = *cmd;
-        if command == Command::PairingRequest && !storage.pairable {
+        if command == Command::PairingRequest && storage.pairing_disabled {
             return Err(Error::Security(Reason::PairingNotSupported));
         }
         if self.is_idle() && command == Command::PairingRequest {
@@ -1446,7 +1446,7 @@ mod tests {
         unwrap!(mgr.connect(handle, peer.addr, LeConnRole::Peripheral, ConnParams::new()));
         if let Some(pairable) = pairable {
             unwrap!(mgr.with_connected_handle(handle, |storage| {
-                storage.pairable = pairable;
+                storage.pairing_disabled = !pairable;
                 Ok(())
             }));
         }
@@ -1477,7 +1477,7 @@ mod tests {
             ConnParams::new()
         ));
         assert!(unwrap!(
-            mgr.with_connected_handle(handle, |storage| Ok(storage.pairable))
+            mgr.with_connected_handle(handle, |storage| Ok(!storage.pairing_disabled))
         ));
     }
 

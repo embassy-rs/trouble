@@ -951,7 +951,7 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
             ConnectionState::Connected => {
                 #[cfg(feature = "security")]
                 {
-                    Ok(storage.pairable)
+                    Ok(!storage.pairing_disabled)
                 }
                 #[cfg(not(feature = "security"))]
                 Ok(false)
@@ -966,7 +966,7 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
             let mut storage = self.connection_mut(index);
             match storage.state {
                 ConnectionState::Connected => {
-                    storage.pairable = pairable;
+                    storage.pairing_disabled = !pairable;
                     Ok(())
                 }
                 _ => Err(Error::Disconnected),
@@ -1323,7 +1323,7 @@ pub struct ConnectionStorage<P> {
     #[cfg(feature = "security")]
     pub bondable: bool,
     #[cfg(feature = "security")]
-    pub pairable: bool,
+    pub pairing_disabled: bool,
     #[cfg(feature = "security")]
     pub oob_available: bool,
     #[cfg(feature = "security")]
@@ -1478,7 +1478,7 @@ impl<P> ConnectionStorage<P> {
             #[cfg(feature = "security")]
             bondable: false,
             #[cfg(feature = "security")]
-            pairable: true,
+            pairing_disabled: false,
             #[cfg(feature = "security")]
             oob_available: false,
             #[cfg(feature = "att-queued-writes")]
@@ -1511,7 +1511,7 @@ impl<P> ConnectionStorage<P> {
         {
             self.security_level = SecurityLevel::NoEncryption;
             self.bondable = false;
-            self.pairable = true;
+            self.pairing_disabled = false;
         }
         #[cfg(feature = "att-queued-writes")]
         self.prepare_write.clear();
@@ -1784,6 +1784,31 @@ pub(crate) mod tests {
             handle.peer_address(),
             Address::new(AddrKind::RANDOM, BdAddr::new(ADDR_2))
         );
+    }
+
+    #[cfg(feature = "security")]
+    #[test]
+    fn reused_connection_is_pairable_by_default() {
+        let mgr = setup();
+        let handle = ConnHandle::new(1);
+        let peer = Address::random(ADDR_1);
+        let role = LeConnRole::Peripheral;
+        unwrap!(mgr.connect(handle, peer, role, ConnParams::new()));
+        let Poll::Ready(conn) = mgr.poll_accept(role, &[], None) else {
+            panic!("expected connection to be accepted");
+        };
+        let index = conn.index();
+        unwrap!(conn.set_pairable(false));
+        assert!(!unwrap!(conn.pairable()));
+        unwrap!(mgr.disconnected(handle, Status::UNSPECIFIED));
+        drop(conn);
+
+        unwrap!(mgr.connect(handle, peer, role, ConnParams::new()));
+        let Poll::Ready(conn) = mgr.poll_accept(role, &[], None) else {
+            panic!("expected connection to be accepted");
+        };
+        assert_eq!(conn.index(), index);
+        assert!(unwrap!(conn.pairable()));
     }
 
     #[test]
