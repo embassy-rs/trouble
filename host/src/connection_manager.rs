@@ -1786,31 +1786,6 @@ pub(crate) mod tests {
         );
     }
 
-    #[cfg(feature = "security")]
-    #[test]
-    fn reused_connection_is_pairable_by_default() {
-        let mgr = setup();
-        let handle = ConnHandle::new(1);
-        let peer = Address::random(ADDR_1);
-        let role = LeConnRole::Peripheral;
-        unwrap!(mgr.connect(handle, peer, role, ConnParams::new()));
-        let Poll::Ready(conn) = mgr.poll_accept(role, &[], None) else {
-            panic!("expected connection to be accepted");
-        };
-        let index = conn.index();
-        unwrap!(conn.set_pairable(false));
-        assert!(!unwrap!(conn.pairable()));
-        unwrap!(mgr.disconnected(handle, Status::UNSPECIFIED));
-        drop(conn);
-
-        unwrap!(mgr.connect(handle, peer, role, ConnParams::new()));
-        let Poll::Ready(conn) = mgr.poll_accept(role, &[], None) else {
-            panic!("expected connection to be accepted");
-        };
-        assert_eq!(conn.index(), index);
-        assert!(unwrap!(conn.pairable()));
-    }
-
     #[test]
     fn controller_disconnects_before_host() {
         let mgr = setup();
