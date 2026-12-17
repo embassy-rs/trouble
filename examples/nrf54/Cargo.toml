@@ -15,7 +15,7 @@ futures = { version = "0.3", default-features = false, features = ["async-await"
 nrf-sdc = { version = "0.4", default-features = false, features = ["defmt", "peripheral", "central"] }
 nrf-mpsl = { version = "0.4", default-features = false, features = ["defmt", "critical-section-impl"] }
 bt-hci = { version = "0.11", default-features = false, features = ["defmt"] }
-trouble-host = { path = "../../host", features = ["derive", "scan", "gatt"] }
+trouble-host = { path = "../../host", features = ["derive", "scan", "gatt", "per-connection-acl-buffers"] }
 trouble-example-apps = { version = "0.1.0", path = "../apps", features = ["defmt"] }
 
 defmt = "1.0"
