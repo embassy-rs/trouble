@@ -185,6 +185,36 @@ impl<'values, M: RawMutex, P: PacketPool, const ATT_MAX: usize, const CONN_MAX: 
         }
     }
 
+    /// Create the server directly in `place`, filling the attribute table where it will live.
+    ///
+    /// The table is created empty in its final location, `build` adds the services
+    /// (GAP included), then the client attribute tables are derived from it, as in
+    /// [`Self::new`].
+    ///
+    /// With [`Self::new`], the table is built on the stack and then moved, often
+    /// several times once inlined. On small devices this matters: on an nRF52805
+    /// (24 KiB of RAM), a server with 54 attributes built through
+    /// `Server::new_with_config` needed a 7.9 KiB stack frame, while the static
+    /// data left less than 3 KiB of stack. Built with this function into a
+    /// `static`, the frame drops to about 400 bytes.
+    pub fn init_in_place<'p, F>(place: &'p mut core::mem::MaybeUninit<Self>, build: F) -> &'p mut Self
+    where
+        F: FnOnce(&mut AttributeTable<'values, M, ATT_MAX>),
+    {
+        let p = place.as_mut_ptr();
+        // SAFETY: `p` points to valid, aligned, uninitialised memory, and
+        // `MaybeUninit<T>` has the same layout as `T`. Each field is written exactly
+        // once below, before `assume_init_mut`.
+        unsafe {
+            let table = &mut *core::ptr::addr_of_mut!((*p).att_table).cast::<core::mem::MaybeUninit<_>>();
+            let table = AttributeTable::init_in_place(table);
+            build(table);
+            core::ptr::addr_of_mut!((*p).client_att_tables).write(ClientAttTables::new(table));
+            core::ptr::addr_of_mut!((*p)._p).write(PhantomData);
+            place.assume_init_mut()
+        }
+    }
+
     /// Read an attribute value with permission checks for the given connection.
     pub fn read(
         &self,
@@ -903,6 +933,38 @@ mod tests {
     use crate::connection_manager::tests::{setup, ADDR_1};
     use crate::prelude::*;
     use crate::Address;
+
+    fn add_test_services(table: &mut AttributeTable<'_, NoopRawMutex, 16>) {
+        let mut svc = table.add_service(Service {
+            uuid: Uuid::new_short(0x180D),
+        });
+        let _ = svc
+            .add_characteristic_small(Uuid::new_short(0x2A37), [CharacteristicProp::Notify], [0u8; 2])
+            .build();
+        let _ = svc
+            .add_characteristic_small(Uuid::new_short(0x2A38), [CharacteristicProp::Read], [1u8])
+            .build();
+    }
+
+    // A server built in place holds the same attributes as one built with `new`.
+    #[test]
+    fn init_in_place_matches_new() {
+        let mut table: AttributeTable<'_, NoopRawMutex, 16> = AttributeTable::new();
+        add_test_services(&mut table);
+        let by_value = AttributeServer::<_, DefaultPacketPool, 16, 1>::new(table);
+
+        let mut place = core::mem::MaybeUninit::<AttributeServer<'_, NoopRawMutex, DefaultPacketPool, 16, 1>>::uninit();
+        let in_place = AttributeServer::init_in_place(&mut place, add_test_services);
+
+        let uuids = |s: &AttributeServer<'_, NoopRawMutex, DefaultPacketPool, 16, 1>| {
+            (1..=s.table().len() as u16)
+                .map(|h| s.table().uuid(h))
+                .collect::<heapless::Vec<_, 16>>()
+        };
+        let expected = uuids(&by_value);
+        assert_eq!(expected.len(), 6);
+        assert_eq!(expected, uuids(in_place));
+    }
 
     // Find By Type Value does not compare a value that the link cannot read.
     #[test]

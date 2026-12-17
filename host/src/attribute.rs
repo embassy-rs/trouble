@@ -456,6 +456,15 @@ impl<M: RawMutex, const MAX: usize> Default for AttributeTable<'_, M, MAX> {
 }
 
 impl<'d, M: RawMutex, const MAX: usize> AttributeTable<'d, M, MAX> {
+    /// Create an empty GATT table in `place`, without building it on the stack first.
+    ///
+    /// `new` only creates an empty vector, so the attribute storage stays
+    /// uninitialised and nothing large is copied.
+    #[inline(always)]
+    pub fn init_in_place(place: &mut core::mem::MaybeUninit<Self>) -> &mut Self {
+        place.write(Self::new())
+    }
+
     /// Create a new GATT table.
     pub fn new() -> Self {
         Self {
