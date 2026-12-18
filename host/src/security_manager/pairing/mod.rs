@@ -17,6 +17,9 @@ struct PairingData {
     pairing_method: PairingMethod,
     timeout_at: Instant,
     bond_information: Option<BondInformation>,
+    /// The stored bond the link was encrypted with, when encryption resumed a bond instead of
+    /// pairing. Set only once encryption has succeeded.
+    resumed_bond: Option<BondInformation>,
 }
 
 impl PairingData {
@@ -37,6 +40,7 @@ impl PairingData {
             pairing_method: PairingMethod::JustWorks,
             timeout_at: Instant::now() + timeout,
             bond_information: None,
+            resumed_bond: None,
         }
     }
 
@@ -202,6 +206,12 @@ impl Pairing {
 
     pub(crate) fn bond_information(&self) -> Option<&BondInformation> {
         self.pairing_data.bond_information.as_ref()
+    }
+
+    /// The stored bond the link was encrypted with, when encryption resumed a bond instead of
+    /// pairing. `PairingComplete` does not carry it, so the `Encrypted` event takes it from here.
+    pub(crate) fn resumed_bond(&self) -> Option<&BondInformation> {
+        self.pairing_data.resumed_bond.as_ref()
     }
 
     #[cfg(feature = "central")]
@@ -1000,6 +1010,9 @@ mod tests {
         ));
         assert_eq!(central_pairing.security_level(), SecurityLevel::Encrypted);
         assert_eq!(peripheral_pairing.security_level(), SecurityLevel::Encrypted);
+        // A new pairing did not resume a stored bond.
+        assert!(central_pairing.resumed_bond().is_none());
+        assert!(peripheral_pairing.resumed_bond().is_none());
     }
 
     #[test]
@@ -1077,6 +1090,9 @@ mod tests {
             peripheral_pairing.security_level(),
             SecurityLevel::EncryptedAuthenticated
         );
+        // Both sides report the stored bond the link was encrypted with.
+        assert_eq!(central_pairing.resumed_bond().map(|b| b.ltk), Some(LongTermKey(1)));
+        assert_eq!(peripheral_pairing.resumed_bond().map(|b| b.ltk), Some(LongTermKey(1)));
     }
 
     #[test]
@@ -1214,6 +1230,70 @@ mod tests {
                 panic!("Too many loops");
             }
         }
+    }
+
+    fn test_bond(identity: Address) -> BondInformation {
+        BondInformation {
+            security_level: SecurityLevel::Encrypted,
+            is_bonded: true,
+            ltk: LongTermKey(1),
+            identity: identity.into(),
+            #[cfg(feature = "legacy-pairing")]
+            ediv: 0,
+            #[cfg(feature = "legacy-pairing")]
+            rand: [0; 8],
+            #[cfg(feature = "legacy-pairing")]
+            encryption_key_len: 16,
+        }
+    }
+
+    #[test]
+    fn failed_bonded_encryption_reports_no_resumed_bond() {
+        let peripheral = Address::random([0xff, 1, 2, 3, 4, 5]);
+        let central = Address::random([0xff, 2, 2, 3, 4, 5]);
+
+        let mut central_ops = TestOps::<80>::new(0xBEEF);
+        central_ops.bond_information = Some(test_bond(peripheral));
+        let mut central_pairing = Pairing::initiate_central(
+            central,
+            peripheral,
+            &mut central_ops,
+            IoCapabilities::NoInputNoOutput,
+            true,
+        )
+        .unwrap();
+
+        // The peer lost the bond: the central falls back to a new pairing.
+        central_pairing
+            .handle_event(Event::LinkEncryptedResult(false), &mut central_ops)
+            .unwrap();
+        assert_eq!(central_ops.sent_packets[0].command, Command::PairingRequest);
+        assert!(central_pairing.resumed_bond().is_none());
+    }
+
+    #[test]
+    fn peripheral_reports_resumed_bond_after_rejected_attempt() {
+        let peripheral = Address::random([0xff, 1, 2, 3, 4, 5]);
+        let central = Address::random([0xff, 2, 2, 3, 4, 5]);
+
+        let mut peripheral_ops = TestOps::<80>::new(0xDEAD);
+        peripheral_ops.bond_information = Some(test_bond(central));
+        let mut peripheral_pairing = Pairing::initiate_peripheral(
+            peripheral,
+            central,
+            &mut peripheral_ops,
+            IoCapabilities::NoInputNoOutput,
+            false,
+        )
+        .unwrap();
+
+        // An earlier encryption attempt on this link failed, then the central encrypted with the
+        // stored LTK.
+        peripheral_ops.bond_rejected = true;
+        peripheral_pairing
+            .handle_event(Event::LinkEncryptedResult(true), &mut peripheral_ops)
+            .unwrap();
+        assert_eq!(peripheral_pairing.resumed_bond().map(|b| b.ltk), Some(LongTermKey(1)));
     }
 
     #[test]

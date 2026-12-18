@@ -278,6 +278,7 @@ impl Pairing {
             }
             (Step::WaitingBondedLinkEncryption, Input::Event(Event::LinkEncryptedResult(true))) => {
                 debug!("Link encrypted using bonded key!");
+                pairing_data.resumed_bond = pairing_data.bond_information.clone();
                 Ok(Step::Success)
             }
             (Step::WaitingBondedLinkEncryption, Input::Event(Event::LinkEncryptedResult(false))) => {
