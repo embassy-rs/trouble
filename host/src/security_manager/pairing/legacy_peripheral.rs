@@ -247,6 +247,8 @@ impl Pairing {
         debug!("[smp legacy peripheral] Link encrypted!");
         if matches!(previous, Self::WaitingPairingRequest) {
             pairing_data.bond_information = ops.try_enable_bonded_encryption()?;
+            // See the LESC peripheral: the central encrypted with the stored bond's LTK.
+            pairing_data.resumed_bond = ops.find_bond();
         }
         if matches!(previous, Self::WaitingLinkEncrypted) && pairing_data.want_bonding() {
             // Peripheral sends its keys first, then receives central's
@@ -670,6 +672,7 @@ mod tests {
             peer_features: PairingFeatures::default(),
             timeout_at: Instant::now() + crate::security_manager::constants::TIMEOUT,
             bond_information: None,
+            resumed_bond: None,
         }
     }
 

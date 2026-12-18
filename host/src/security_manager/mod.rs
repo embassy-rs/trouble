@@ -479,6 +479,11 @@ impl Inner {
             let res = sm.handle_event(pairing::Event::LinkEncryptedResult(encrypted), &mut ops);
             if res.is_ok() {
                 storage.security_level = sm.security_level();
+                // A bonded peer that resumed encryption on a security request goes through the
+                // pairing state machine. Report its stored bond like the path below does.
+                if encrypted {
+                    bond = sm.resumed_bond().cloned();
+                }
                 storage.bond_rejected = false;
                 #[cfg(feature = "legacy-pairing")]
                 if let Some(bond) = sm.bond_information() {

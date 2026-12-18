@@ -364,6 +364,9 @@ impl Pairing {
             debug!("Link encrypted!");
             if matches!(current, Self::WaitingPairingRequest) {
                 pairing_data.bond_information = ops.try_enable_bonded_encryption()?;
+                // The central encrypted with the stored bond's LTK. Look the bond up directly: a
+                // failed attempt earlier on this link makes try_enable_bonded_encryption return None.
+                pairing_data.resumed_bond = ops.find_bond();
             }
 
             // Send our keys first (responder distributes first in LESC)
@@ -813,6 +816,7 @@ mod tests {
             peer_features: PairingFeatures::default(),
             timeout_at: Instant::now() + crate::security_manager::constants::TIMEOUT,
             bond_information: None,
+            resumed_bond: None,
         }
     }
 
