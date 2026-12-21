@@ -1614,38 +1614,21 @@ impl<'d, C: Controller, P: PacketPool> RxRunner<'d, C, P> {
                                     let event = unwrap!(LeSubrateChange::from_hci_bytes_complete(event.data));
                                     if let Err(e) = event.status.to_result() {
                                         warn!("[host] error in subrate change for {:?}: {:?}", event.handle, e);
-                                    } else {
-                                        let _ = host.state.connections.post_handle_event(
-                                            event.handle,
-                                            ConnectionEvent::SubratingParamsUpdated {
-                                                subrate_factor: event.subrate_factor,
-                                                peripheral_latency: event.peripheral_latency,
-                                                continuation_number: event.continuation_number,
-                                                supervision_timeout: Duration::from_micros(
-                                                    event.supervision_timeout.as_micros(),
-                                                ),
-                                            },
-                                        );
                                     }
+                                    let _ = host
+                                        .state
+                                        .connections
+                                        .post_handle_event(event.handle, subrate_change_event(&event));
                                 }
                                 LeEventKind::LeConnectionRateChange => {
                                     let event = unwrap!(LeConnectionRateChange::from_hci_bytes_complete(event.data));
                                     if let Err(e) = event.status.to_result() {
                                         warn!("[host] error in connection rate change for {:?}: {:?}", event.handle, e);
-                                    } else {
-                                        let _ = host.state.connections.post_handle_event(
-                                            event.handle,
-                                            ConnectionEvent::ConnectionRateChanged {
-                                                conn_interval: Duration::from_micros(event.conn_interval.as_micros()),
-                                                subrate_factor: event.subrate_factor,
-                                                peripheral_latency: event.peripheral_latency,
-                                                continuation_number: event.continuation_number,
-                                                supervision_timeout: Duration::from_micros(
-                                                    event.supervision_timeout.as_micros(),
-                                                ),
-                                            },
-                                        );
                                     }
+                                    let _ = host
+                                        .state
+                                        .connections
+                                        .post_handle_event(event.handle, connection_rate_change_event(&event));
                                 }
                                 LeEventKind::LeRemoteConnectionParameterRequest => {
                                     let event = unwrap!(LeRemoteConnectionParameterRequest::from_hci_bytes_complete(
@@ -2299,6 +2282,34 @@ fn connection_update_event(event: &LeConnectionUpdateComplete) -> ConnectionEven
     }
 }
 
+/// The connection event for a completed subrate procedure, successful or not.
+#[cfg(feature = "subrating")]
+fn subrate_change_event(event: &LeSubrateChange) -> ConnectionEvent {
+    match event.status.to_result() {
+        Ok(()) => ConnectionEvent::SubratingParamsUpdated {
+            subrate_factor: event.subrate_factor,
+            peripheral_latency: event.peripheral_latency,
+            continuation_number: event.continuation_number,
+            supervision_timeout: Duration::from_micros(event.supervision_timeout.as_micros()),
+        },
+        Err(_) => ConnectionEvent::SubratingParamsUpdateFailed { status: event.status },
+    }
+}
+
+/// The connection event for a completed connection rate procedure, successful or not.
+fn connection_rate_change_event(event: &LeConnectionRateChange) -> ConnectionEvent {
+    match event.status.to_result() {
+        Ok(()) => ConnectionEvent::ConnectionRateChanged {
+            conn_interval: Duration::from_micros(event.conn_interval.as_micros()),
+            subrate_factor: event.subrate_factor,
+            peripheral_latency: event.peripheral_latency,
+            continuation_number: event.continuation_number,
+            supervision_timeout: Duration::from_micros(event.supervision_timeout.as_micros()),
+        },
+        Err(_) => ConnectionEvent::ConnectionRateChangeFailed { status: event.status },
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use bt_hci::param::{PhyKind, Status};
@@ -2361,6 +2372,34 @@ mod tests {
         assert!(matches!(
             connection_update_event(&event),
             ConnectionEvent::ConnectionParamsUpdateFailed {
+                status: Status::UNACCEPTABLE_CONN_PARAMETERS
+            }
+        ));
+    }
+
+    #[cfg(feature = "subrating")]
+    #[test]
+    fn subrate_change_rejected() {
+        // The peer does not support subrating: the subrate parameters are unchanged
+        let event = unwrap!(LeSubrateChange::from_hci_bytes_complete(&[
+            0x1a, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        ]));
+        assert!(matches!(
+            subrate_change_event(&event),
+            ConnectionEvent::SubratingParamsUpdateFailed {
+                status: Status::UNSUPPORTED_REMOTE_FEATURE
+            }
+        ));
+    }
+
+    #[test]
+    fn connection_rate_change_rejected() {
+        let event = unwrap!(LeConnectionRateChange::from_hci_bytes_complete(&[
+            0x3b, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
+        ]));
+        assert!(matches!(
+            connection_rate_change_event(&event),
+            ConnectionEvent::ConnectionRateChangeFailed {
                 status: Status::UNACCEPTABLE_CONN_PARAMETERS
             }
         ));

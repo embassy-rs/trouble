@@ -85,6 +85,11 @@ pub enum GattConnectionEvent<'stack, 'server, P: PacketPool> {
         /// Supervision timeout.
         supervision_timeout: Duration,
     },
+    /// A subrate procedure on this connection failed; the subrating is unchanged.
+    SubratingParamsUpdateFailed {
+        /// The reason (status code) the procedure failed.
+        status: Status,
+    },
     /// A request to change the connection parameters.
     ///
     /// [`ConnectionParamsRequest::accept()`] or [`ConnectionParamsRequest::reject()`]
@@ -124,6 +129,11 @@ pub enum GattConnectionEvent<'stack, 'server, P: PacketPool> {
         continuation_number: u16,
         /// Supervision timeout.
         supervision_timeout: Duration,
+    },
+    /// A connection rate procedure on this connection failed; the parameters are unchanged.
+    ConnectionRateChangeFailed {
+        /// The reason (status code) the procedure failed.
+        status: Status,
     },
     /// GATT event.
     Gatt {
@@ -251,6 +261,12 @@ impl<'stack, 'server, P: PacketPool> GattConnection<'stack, 'server, P> {
                 ConnectionEvent::PhyUpdateFailed { status } => GattConnectionEvent::PhyUpdateFailed { status },
                 ConnectionEvent::ConnectionParamsUpdateFailed { status } => {
                     GattConnectionEvent::ConnectionParamsUpdateFailed { status }
+                }
+                ConnectionEvent::SubratingParamsUpdateFailed { status } => {
+                    GattConnectionEvent::SubratingParamsUpdateFailed { status }
+                }
+                ConnectionEvent::ConnectionRateChangeFailed { status } => {
+                    GattConnectionEvent::ConnectionRateChangeFailed { status }
                 }
                 ConnectionEvent::DataLengthUpdated {
                     max_tx_octets,

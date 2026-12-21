@@ -156,6 +156,12 @@ pub async fn run<'stack, C: crate::Controller, P: PacketPool>(
                 GattConnectionEvent::FrameSpaceUpdated { .. } => warn!("Ignored frame space update event"),
                 GattConnectionEvent::ConnectionRateChanged { .. } => warn!("Ignored connection rate changed event"),
                 GattConnectionEvent::SubratingParamsUpdated { .. } => warn!("Ignored subrating params updated event"),
+                GattConnectionEvent::SubratingParamsUpdateFailed { status } => {
+                    warn!("Subrating params update failed: {:?}", status)
+                }
+                GattConnectionEvent::ConnectionRateChangeFailed { status } => {
+                    warn!("Connection rate change failed: {:?}", status)
+                }
             },
             Either::Second(()) => {}
         }

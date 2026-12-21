@@ -252,6 +252,11 @@ pub enum ConnectionEvent {
         /// Supervision timeout.
         supervision_timeout: Duration,
     },
+    /// A subrate procedure on this connection failed; the subrating is unchanged.
+    SubratingParamsUpdateFailed {
+        /// The reason (status code) the procedure failed.
+        status: Status,
+    },
     /// The data length was changed for this connection.
     DataLengthUpdated {
         /// Max TX octets.
@@ -286,6 +291,11 @@ pub enum ConnectionEvent {
         continuation_number: u16,
         /// Supervision timeout.
         supervision_timeout: Duration,
+    },
+    /// A connection rate procedure on this connection failed; the parameters are unchanged.
+    ConnectionRateChangeFailed {
+        /// The reason (status code) the procedure failed.
+        status: Status,
     },
     /// A request to change the connection parameters.
     ///
