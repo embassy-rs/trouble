@@ -610,7 +610,7 @@ impl<'d, P: PacketPool> ChannelManager<'d, P> {
                         let len = pdu.len() - 2;
 
                         let mut packet = pdu.into_inner();
-                        packet.as_mut().rotate_left(2);
+                        packet.as_mut()[..len + 2].rotate_left(2);
 
                         // A complete fragment
                         if sdu_len as usize == len {
