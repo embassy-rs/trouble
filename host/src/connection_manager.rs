@@ -436,6 +436,8 @@ impl<'d, P: PacketPool> ConnectionManager<'d, P> {
                     handle: storage.handle,
                     reason,
                     connections: self.connections,
+                    #[cfg(feature = "security")]
+                    security_manager: &self.security_manager,
                 });
             }
         }
@@ -1267,6 +1269,8 @@ pub struct DisconnectRequest<'a, P> {
     handle: ConnHandle,
     reason: DisconnectReason,
     connections: &'a RefCell<[ConnectionStorage<P>]>,
+    #[cfg(feature = "security")]
+    security_manager: &'a SecurityManager<'a>,
 }
 
 impl<P> DisconnectRequest<'_, P> {
@@ -1291,6 +1295,12 @@ impl<P> DisconnectRequest<'_, P> {
         }
         if force {
             storage.disconnect(Status::UNSPECIFIED);
+            // Match `ConnectionManager::disconnected()`: a forced disconnect
+            // must also end any pairing in progress and drop non-bonded keys,
+            // otherwise the pairing state machine lingers until the SMP
+            // timeout and blocks pairing with other peers.
+            #[cfg(feature = "security")]
+            self.security_manager.disconnect(storage);
         } else {
             storage.state = ConnectionState::Disconnecting(self.reason);
         }
@@ -2071,6 +2081,39 @@ pub(crate) mod tests {
             block_on(peripheral.next()),
             ConnectionEvent::Disconnected { .. }
         ));
+    }
+
+    #[cfg(feature = "security")]
+    #[test]
+    fn forced_disconnect_clears_non_bonded_keys() {
+        let mgr = setup();
+        unwrap!(mgr.connect(
+            ConnHandle::new(2),
+            Address::new(AddrKind::RANDOM, BdAddr::new(ADDR_2)),
+            LeConnRole::Peripheral,
+            ConnParams::new(),
+        ));
+        let Poll::Ready(peripheral) = mgr.poll_accept(LeConnRole::Peripheral, &[], None) else {
+            panic!("expected connection to be accepted");
+        };
+        let identity = mgr.connection(peripheral.index()).peer_identity;
+        unwrap!(mgr
+            .security_manager
+            .add_bond_information(crate::security_manager::BondInformation::new(
+                identity,
+                LongTermKey::new(1),
+                SecurityLevel::Encrypted,
+                false,
+            )));
+        assert!(mgr.security_manager.get_peer_bond_information(&identity).is_some());
+
+        peripheral.disconnect();
+        let Poll::Ready(req) = mgr.poll_disconnecting(None) else {
+            panic!("expected disconnect request");
+        };
+        req.confirm(true);
+
+        assert!(mgr.security_manager.get_peer_bond_information(&identity).is_none());
     }
 
     #[test]
